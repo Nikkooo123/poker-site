@@ -63,7 +63,7 @@ class ClubIdentityTests(unittest.TestCase):
         text = render_public_card(TABLE, show_club=False)
         self.assertNotIn('Aurora', text)
         self.assertNotIn('club:42', text)
-        self.assertNotIn('tr-club-fav-toggle', text)
+        self.assertNotIn('table-star', text)
 
     def test_known_club_html_is_escaped(self):
         text = render_public_card(dict(TABLE, club='A"><img src=x onerror=alert(1)>'), show_club=True)
@@ -118,6 +118,15 @@ class PreferenceRouteTests(unittest.TestCase):
         self.assertEqual(self.post(dict(favoriteClubs=[])).status_code, 200)
         self.assertEqual(self.user['table_filters']['myClubs'], [CLUB])
         self.assertEqual(self.user['table_filters']['favoriteClubs'], [])
+
+    def test_table_selection_saved_and_preserved_across_old_clients(self):
+        self.assertEqual(self.post(dict(favoriteTables=[11, 22])).status_code, 200)
+        self.assertEqual(self.user['table_filters']['favoriteTables'], [11, 22])
+        self.assertEqual(self.post(dict(myClubs=[CLUB])).status_code, 200)
+        self.assertEqual(self.user['table_filters']['favoriteTables'], [11, 22])
+        self.assertEqual(self.post(dict(favoriteTables=[])).status_code, 200)
+        self.assertEqual(self.user['table_filters']['favoriteTables'], [])
+        self.assertEqual(self.user['table_filters']['myClubs'], [CLUB])
 
     def test_user_can_explicitly_clear_saved_clubs(self):
         self.assertEqual(self.post(dict(favoriteClubs=[])).status_code, 200)

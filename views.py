@@ -205,6 +205,18 @@ def _network_overlay_color(network: str) -> str:
     }
     return colors.get(network, "rgba(255,255,255,.10)")
 
+def public_table_name(name, game):
+    """Remove only a redundant leading game label, preserving the stored and Join names."""
+    patterns = {'NLH': r'NLH(?:E)?', 'OFC': r'OFC', 'DB': r'DB'}
+    if game in ('PLO4', 'PLO5', 'PLO6'):
+        patterns[game] = rf'PLO[\s-]*{game[-1]}'
+    text = _safe(name).strip()
+    if game not in patterns:
+        return text
+    stripped = re.sub(rf'^{patterns[game]}(?=$|\s|[-–—:|/])\s*(?:[-–—:|/]\s*)?', '', text, count=1, flags=re.IGNORECASE)
+    return stripped or '—'
+
+
 def render_public_card(table: dict, show_club=False, can_join=False) -> str:
     if _game_label(table.get("game", "NLH")) == "6+":
         return ""
@@ -237,7 +249,8 @@ def render_public_card(table: dict, show_club=False, can_join=False) -> str:
     network = _network_from_table(table)
     club_identity = club_record(dict(table, network=network)) if show_club else None
     club_key = escape(club_identity["key"], quote=True) if club_identity else ""
-    star = (f'<button type="button" class="tr-club-fav-toggle" aria-label="Add {club_name} to Favorites" '
+    display_name = escape(public_table_name(table.get("table_name", table.get("club", "")), game))
+    star = (f'<button type="button" class="table-star" aria-label="Add table {display_name} to Favorites" '
             f'aria-pressed="false">{icon("star")}</button>') if club_identity else ""
     platform = network if network in PLATFORMS else 'unknown'
     label = PLATFORMS.get(network, 'Other network')
@@ -271,6 +284,9 @@ def render_public_card(table: dict, show_club=False, can_join=False) -> str:
         lock = ('disabled aria-label="Joining is temporarily unavailable"' if friends_preview_enabled()
                 else 'popovertarget="guest-access" aria-label="Join locked — verify your account"')
         join = f'<button class="join-locked-btn" {lock} {join_help_attrs}>Join {icon("lock")}</button>'
+    band = escape(game)
+    if game in ('PLO4', 'PLO5', 'PLO6'):
+        band = f'PLO<b>{game[-1]}</b>'
     amount = f'<small class="buyin" title="Minimum buy-in">Min. {buyin}</small>' if buyin else ''
     conversion = ''
     if usd:
@@ -280,12 +296,12 @@ def render_public_card(table: dict, show_club=False, can_join=False) -> str:
     <article class="table-row" data-id="{table_id}" data-game="{escape(game)}" data-tags="{escape(tags_raw)}"
       data-club="{club_name}" data-club-key="{club_key}" data-network="{escape(network)}"
       data-players="{escape(players_badge)}" data-blind="{big_blind}" data-usd-blind="{usd_big_blind}">
-      <div class="game-band"><span>{escape(game)}</span></div>
+      <div class="game-band"><span>{band}</span></div>
       <div class="seats" style="--fill:{percent:.1f}%"><span>{escape(players_badge)}</span></div>
       <div class="currency">{currency_badge(table.get("currency"))}</div>
       <div class="table-meta">
-        <div class="table-name" {name_help_attrs}>{table_name}</div>
-        <div class="extras">{amount}{_render_tags(tags_raw)}</div>
+        <div class="table-name" {name_help_attrs}>{display_name}</div>
+        <div class="extras">{_render_tags(tags_raw)}{amount}</div>
       </div>
       <div class="stakes">
         <strong>{blinds}</strong>

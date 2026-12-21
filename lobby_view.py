@@ -5,7 +5,7 @@ import secrets
 
 from auth.profile_view import render_account_menu
 from brand import render_site_footer
-from directory_preferences import saved_filters
+from directory_preferences import BLINDS, saved_filters
 from favorite_clubs import catalogue_attribute, club_catalogue, club_record
 from player_access import directory_access, render_trial_notice
 
@@ -38,7 +38,7 @@ def game_button(game):
 
 
 def blinds_select(select_id, label, players=False):
-    values = range(1, 10) if players else (0.5, 1, 2, 4, 5, 6, 8, 10, 15, 20, 25, 30, 50, 100, 200)
+    values = range(1, 10) if players else BLINDS
     accessible = ('Players ' if players else 'Big blind ') + ('minimum' if label == 'Min' else 'maximum')
     options = ''.join(f'<option>{v}</option>' for v in values)
     return f'<select id="{select_id}" aria-label="{accessible}"><option value="">{label}</option>{options}</select>'
@@ -98,8 +98,8 @@ def lobby(cards, tables, clubs, request, user, script):
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0c0d"><title>Live tables · TableRadar</title>
-<link rel="icon" href="/assets/lobby/radar.webp"><link rel="stylesheet" href="/assets/lobby/lobby.css">
-<script src="/assets/lobby/lobby.js" defer></script>
+<link rel="icon" href="/assets/lobby/radar-mark.svg"><link rel="stylesheet" href="/assets/lobby/lobby.css?v=2">
+<script src="/assets/lobby/lobby.js?v=2" defer></script>
 </head>
 <body data-username="{escape(str(user_id))}" data-filter-csrf="{escape(csrf)}"
  data-filters="{escape(json.dumps(saved_filters(user)))}" data-club-catalogue="{catalogue_attribute(catalogue)}"
@@ -128,13 +128,15 @@ def lobby(cards, tables, clubs, request, user, script):
     <div class="live-only">
       <div id="club-scope" hidden><button id="back-clubs">← Back</button><strong></strong><button id="show-all">All tables ×</button></div>
       <div class="table-head">
-        <button id="sort-players">Players {icon('sort')}</button><button id="sort-blinds">Blinds {icon('sort')}</button>
+        <button id="sort-players">Players {icon('sort')}</button>
+        <span id="table-count" aria-live="polite"></span>
+        <button id="sort-blinds">Blinds {icon('sort')}</button>
         <span class="club-caption">Club / Union</span>
         <label class="toggle mobile-only"><input type="checkbox" id="mobile-usd" role="switch"> USDT</label>
       </div>
       <div id="tables-wrap">{cards}</div>
-      <p class="empty" id="table-empty" hidden></p>
-      <div id="load-more-wrap"><span id="table-count" aria-live="polite"></span><button id="load-more-btn" hidden>Show more tables</button></div>
+      <div class="empty" id="table-empty" hidden></div>
+      <div id="load-more-wrap"><button id="load-more-btn" hidden>Show more tables</button></div>
     </div>
     <div class="list-only"><div id="club-grid"></div><div class="empty" id="club-empty" hidden></div></div>
     <p class="rates live-only">Indicative amounts use 1 USDT ≈ 1 USD. Blinds are filtered in club units.
@@ -149,8 +151,9 @@ def lobby(cards, tables, clubs, request, user, script):
 </dialog>
 <dialog id="club-actions" aria-labelledby="actions-title">
   <div class="dialog-head"><h2 id="actions-title"></h2><button class="close" aria-label="Close club actions">{icon('close')}</button></div>
-  <button id="membership-action"></button><button id="favorite-action"></button>
+  <button id="membership-action">Remove from My clubs</button>
 </dialog>
+<div id="table-name-tip" role="tooltip" hidden></div>
 <div id="tr-name-tooltip" role="tooltip" hidden></div>
 <div popover id="guest-access"><h2>Unlock club and table details</h2>
   <p>Verify your email and phone number and start your 14-day Free Trial to view club and table details.</p>

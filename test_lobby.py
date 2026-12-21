@@ -7,7 +7,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from directory_preferences import normalize_filters
 from favorite_clubs import club_record
-from views import render_public_page
+from views import public_table_name, render_public_page, render_public_card
 from main import app
 
 
@@ -29,7 +29,7 @@ class LobbyTests(unittest.TestCase):
         extra = dict(subscription_id=13, application='ClubGG', club_name='Quiet', owner_email='private@example.test')
         with patch.dict(os.environ, {'FRIENDS_PREVIEW_ENABLED':'true'}):
             html = render_public_page([table, dict(table, id=6, players='0/6')], clubs=[extra])
-        self.assertEqual(html.count('class="tr-club-fav-toggle"'), 1)
+        self.assertEqual(html.count('class="table-star"'), 1)
         self.assertIn('class="club-caption">Club / Union</span>', html)
         self.assertIn('data-network="xpoker"', html)
         self.assertIn('Quiet', html)
@@ -37,9 +37,45 @@ class LobbyTests(unittest.TestCase):
         for tab in ('live', 'my-clubs', 'favorites'):
             self.assertIn(f'data-tab="{tab}"', html)
 
+    def test_name_and_detail_order(self):
+        for name, game, expected in [
+            ('PLO6 - VPIP 50%', 'PLO6', 'VPIP 50%'),
+            ('PLO5 SPECIAL VPIP 60%', 'PLO5', 'SPECIAL VPIP 60%'),
+            ('NLH - 6MAX VPIP 30%', 'NLH', '6MAX VPIP 30%'),
+            ('PLO 4 – Omaha | DB', 'PLO4', 'Omaha | DB'),
+            ('PLO50 private', 'PLO5', 'PLO50 private'),
+            ('Deep NLH', 'NLH', 'Deep NLH'),
+        ]:
+            self.assertEqual(public_table_name(name, game), expected)
+        html = render_public_card(dict(id=13, club='Blue', table_name='PLO5 - River', game='PLO5',
+                                       players='2/5', tags='bomb', buyin='800'), show_club=True, can_join=True)
+        self.assertIn('>River</div>', html)
+        self.assertIn('data-table-name="PLO5 - River"', html)
+        self.assertLess(html.index('class="tr-feature-tags"'), html.index('class="buyin"'))
+
+    def test_table_favorites_are_independent_and_validated(self):
+        clubs = [club_record(dict(club='Blue', network='xpoker'))]
+        old = normalize_filters(dict(favoriteClubs=clubs))
+        self.assertEqual(old['favoriteTables'], [])
+        new = normalize_filters(dict(myClubs=clubs, favoriteTables=[12,16]))
+        self.assertEqual(new['favoriteTables'], [12,16])
+        self.assertEqual(new['myClubs'], clubs)
+        for data in ([2,2], [True], [0], [-4], ['11'], [2**53], {'id':5}, None):
+            with self.assertRaises(ValueError):
+                normalize_filters(dict(favoriteTables=data))
+
+    def test_retired_blinds_do_not_hide_matches_or_clear_other_preferences(self):
+        for value in ('8', '15', '25', '30', '100', '200'):
+            saved = normalize_filters(dict(minBlind=value, maxBlind='50', favoriteTables=[9], minPlayers='8'))
+            self.assertEqual(saved['minBlind'], '')
+            self.assertEqual(saved['maxBlind'], '50')
+            self.assertEqual(saved['minPlayers'], '8')
+            self.assertEqual(saved['favoriteTables'], [9])
+            self.assertEqual(normalize_filters(dict(maxBlind=value))['maxBlind'], '')
+
     def test_static_directory_and_account_bound_lists(self):
         client = TestClient(app, base_url='https://testserver')
-        for name in ('lobby.css','lobby.js','clubs.webp','live.webp','compact.webp','radar.webp'):
+        for name in ('lobby.css','lobby.js','clubs.webp','live-radar.webp','live-radar-660.webp','radar-mark.svg'):
             self.assertEqual(client.get('/assets/lobby/' + name).status_code, 200)
         req = SimpleNamespace(session={})
         user = dict(username='User',email='user@example.test',table_filters={'myClubs':[]})

@@ -7,8 +7,9 @@ from starlette.concurrency import run_in_threadpool
 from auth.auth_storage import update_user
 from favorite_clubs import normalize_favorite_clubs
 
-FIELDS = {'tableSizes','activeGames','activeNetworks','search','minBlind','maxBlind','minPlayers','maxPlayers','usdMode','onlyFav','sortPlayersDir','sortBlindsDir','sortPriority','favoriteClubs','myClubs','onlyFavoriteClubs'}
-BLINDS = {'','0.5','1','2','4','5','6','8','10','15','20','25','30','50','100','200'}
+FIELDS = {'tableSizes','activeGames','activeNetworks','search','minBlind','maxBlind','minPlayers','maxPlayers','usdMode','onlyFav','sortPlayersDir','sortBlindsDir','sortPriority','favoriteClubs','myClubs','favoriteTables','onlyFavoriteClubs'}
+BLINDS = ('0.5','1','2','4','5','6','10','20','50')
+RETIRED_BLINDS = ('8','15','25','30','100','200')
 
 
 def normalize_filters(value):
@@ -38,7 +39,9 @@ def normalize_filters(value):
         raise ValueError('Invalid USD filter.')
     for key in ('minBlind','maxBlind'):
         data=value.get(key,'')
-        if not isinstance(data,str) or data not in BLINDS:
+        if data in RETIRED_BLINDS:
+            data = ''  # Older saved filters must not hide rows with an invisible limit.
+        if not isinstance(data,str) or (data and data not in BLINDS):
             raise ValueError('Invalid blinds filter.')
         result[key]=data
     for key in ('sortPlayersDir','sortBlindsDir'):
@@ -51,6 +54,12 @@ def normalize_filters(value):
         raise ValueError('Invalid favorites filter.')
     result['favoriteClubs'] = normalize_favorite_clubs(value.get('favoriteClubs', []))
     result['myClubs'] = normalize_favorite_clubs(value.get('myClubs', []))
+    table_ids = value.get('favoriteTables', [])
+    if (not isinstance(table_ids, list) or
+            any(type(i) is not int or not 0 < i <= 2**53 - 1 for i in table_ids) or
+            len(set(table_ids)) != len(table_ids)):
+        raise ValueError('Invalid favorite tables.')
+    result['favoriteTables'] = table_ids
     result['onlyFavoriteClubs'] = value.get('onlyFavoriteClubs', False)
     if not isinstance(result['onlyFavoriteClubs'], bool):
         raise ValueError('Invalid favorite clubs filter.')
@@ -80,7 +89,7 @@ def install_preference_routes(app,get_current_user):
             values=normalize_filters(supplied_filters)
             # Older cached clients must not erase the new persistent club bookmarks.
             previous=saved_filters(user) or {}
-            for field in ('favoriteClubs','myClubs','onlyFavoriteClubs','minPlayers','maxPlayers','usdMode','tableSizes'):
+            for field in ('favoriteClubs','myClubs','favoriteTables','onlyFavoriteClubs','minPlayers','maxPlayers','usdMode','tableSizes'):
                 if field not in supplied_filters and field in previous:
                     values[field]=previous[field]
         except (ValueError,TypeError):

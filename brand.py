@@ -165,7 +165,7 @@ def render_site_theme() -> str:
     .tr-brand-live::before{content:"";width:8px;height:8px;border-radius:50%;background:#6affac;box-shadow:0 0 7px #54ff9da0;animation:tr-live-pulse 2.6s ease-in-out infinite}
     @keyframes tr-live-pulse{0%,100%{opacity:1;box-shadow:0 0 10px 2px #54ff9da0}50%{opacity:.62;box-shadow:0 0 3px #54ff9d50}}
     @media(prefers-reduced-motion:reduce){.tr-brand-live::before{animation:none}}
-    @media(max-width:480px){.tr-brand{gap:6px}.tr-brand-live{margin-inline-start:5px}.tr-brand .tr-brand-name{font-size:20px!important}.tr-brand svg{width:32px;height:32px}}
+    @media(max-width:480px){.tr-brand{gap:6px}.tr-brand-live{margin-inline-start:5px}.tr-brand .tr-brand-name{font-size:20px!important}.tr-brand img{width:32px;height:32px}}
     @media(min-width:1121px){.tr-directory .tr-table-metrics{align-self:stretch}.tr-directory .tr-table-metrics>.tr-feature-tags:only-child{margin-top:auto!important;margin-bottom:7px}}
     @media(max-width:1120px){.tr-directory .tr-game-cell .tr-table-metrics>.tr-feature-tags:only-child{grid-column:2/5;justify-content:flex-end!important;padding-right:0}}
     .tr-directory .tr-buyin{text-align:right}
@@ -208,13 +208,7 @@ def normalize_affiliate_name(value: str) -> str:
 def render_brand_logo(home_href: str = "/") -> str:
     return f"""
     <span class="tr-brand"><a href="{escape(home_href, quote=True)}" aria-label="TableRadar home" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="42" height="42" fill="none" aria-hidden="true">
-        <rect x="1" y="1" width="46" height="46" rx="14" fill="#233c36" stroke="#a8d8c4" stroke-opacity=".22"/>
-        <rect x="10" y="14" width="28" height="20" rx="10" stroke="#a8d8c4" stroke-width="1.6"/>
-        <path d="M24 24 35 13M24 8v3M24 37v3M8 24h3M37 24h3" stroke="#d4efe2" stroke-width="1.6" stroke-linecap="round"/>
-        <circle cx="24" cy="24" r="3" fill="#d4efe2"/>
-        <circle cx="35" cy="13" r="2.5" fill="#a8d8c4"/>
-      </svg>
+      <img src="/assets/lobby/radar-mark.svg" width="42" height="42" alt="">
       <span class="tr-brand-name" style="font:600 25px/1.1 'Segoe UI',Arial,sans-serif;letter-spacing:-1px;color:#eff5f2">Table<span style="color:#a8d8c4">Radar</span></span>
     </a><span class="tr-brand-live">LIVE</span></span>
     """

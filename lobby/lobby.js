@@ -25,7 +25,7 @@
   for (const row of rows) {
     const {players, clubKey, game, tags} = row.dataset;
     const unit = row.querySelector('.tr-currency-unit');
-    if (unit) row.querySelector('.extras').prepend(unit);
+    if (unit) row.querySelector('.extras').append(unit);
     const amount = row.querySelector('.stakes strong');
     amount.classList.toggle('long',amount.textContent.length > 5);
     amount.classList.toggle('very-long',amount.textContent.length > 8);
@@ -69,7 +69,7 @@
   let live = savedLive;
   for (const k of Object.keys(live)) live[k] = initial[k] ?? live[k];
   const listDefaults = () => ({activeGames:[], activeNetworks:[], search:'', liveOnly:false, order:'tables'});
-  const views = {live, 'my-clubs':listDefaults(), favorites:listDefaults()};
+  const views = {live, 'my-clubs':listDefaults(), favorites:{...defaults(),usdMode:savedLive.usdMode}};
   try {
     const previous = JSON.parse(sessionStorage.getItem(key('club_views')));
     if (previous && performance.getEntriesByType('navigation')[0]?.type === 'reload') {
@@ -77,10 +77,18 @@
     }
     sessionStorage.removeItem(key('club_views'));
   } catch { /* Storage is optional in private browsing. */ }
+  // Previously cached ranges can include limits no longer offered by the picker.
+  const allowedBlinds = new Set(all('#blinds-min option').map(option => option.value));
+  for (const state of [savedLive,views.favorites]) {
+    for (const limit of ['minBlind','maxBlind']) if (!allowedBlinds.has(state[limit])) state[limit] = '';
+  }
   function asMap(records) {
     return new Map((records || []).map(c => [c.key, known.get(c.key) || c]));
   }
-  const favorites = asMap(initial.favoriteClubs);
+  // A club bookmark from the previous directory does not identify an individual table.
+  const previousClubs = asMap(initial.favoriteClubs);
+  const tableIds = initial.favoriteTables ?? load('favorite_tables', []);
+  const favorites = new Set(Array.isArray(tableIds) ? tableIds.filter(Number.isSafeInteger) : []);
   const mine = asMap(initial.myClubs);
   const records = map => Array.from(map.values(), ({key,name,network}) => ({key,name,network}));
   let view = 'live', scope = '', from = 'my-clubs', draft = null;
@@ -96,7 +104,7 @@
     noticeTimer = setTimeout(() => { box.hidden = true; }, 4200);
   }
   function payload() {
-    return JSON.stringify({...savedLive, favoriteClubs:records(favorites), myClubs:records(mine)});
+    return JSON.stringify({...savedLive, favoriteTables:[...favorites], favoriteClubs:records(previousClubs), myClubs:records(mine)});
   }
   async function flush() {
     if (!csrf || !waiting || saving) return;
@@ -134,33 +142,40 @@
     const index = list.indexOf(value);
     if (index === -1) list.push(value); else list.splice(index, 1);
   }
-  function changeList(map, club) {
+  function toggleMembership(club) {
     if (!access || !club) return;
-    if (map.has(club.key)) map.delete(club.key);
-    else if (map.size < 100) map.set(club.key, club);
+    if (mine.has(club.key)) mine.delete(club.key);
+    else if (mine.size < 100) mine.set(club.key, club);
     else { notice('You can save up to 100 clubs per list.'); return; }
     save(true);
-    paintStars();
-    if (view !== 'live') drawClubs();
+    drawClubs();
   }
-  function paintStars() {
-    for (const row of rows) {
-      const button = row.querySelector('.tr-club-fav-toggle');
-      if (!button) continue;
-      const active = favorites.has(row.dataset.clubKey);
-      button.setAttribute('aria-pressed', String(active));
-      button.setAttribute('aria-label', active ? 'Remove ' + row.dataset.club + ' from Favorites' : 'Add ' + row.dataset.club + ' to Favorites');
-    }
+  function paintStar(row) {
+    const button = row.querySelector('.table-star');
+    if (!button) return;
+    const active = favorites.has(Number(row.dataset.id));
+    const label = row.querySelector('.table-name').textContent + ' · ' + row.dataset.club +
+      ' · ' + row.querySelector('.stakes strong').textContent;
+    button.setAttribute('aria-pressed', String(active));
+    button.setAttribute('aria-label', active ? 'Remove ' + label + ' from Favorites' : 'Add ' + label + ' to Favorites');
   }
   $('#tables-wrap').addEventListener('click', e => {
-    const star = e.target.closest('.tr-club-fav-toggle');
-    if (star) changeList(favorites, known.get(star.closest('.table-row').dataset.clubKey));
+    const star = e.target.closest('.table-star');
+    if (!star) return;
+    const row = star.closest('.table-row');
+    const id = Number(row.dataset.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return;
+    if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+    paintStar(row);
+    save(true);
+    if (view === 'favorites') drawTables();
   });
 
+  // Double Board is one of the selectable formats, never a requirement for the others.
+  const gameCount = all('.game-filter-btn').length;
+  const restrictGames = chosen => chosen.length > 0 && chosen.length < gameCount;
   function gameMatches(row, chosen) {
-    const types = games.get(row);
-    return (!chosen.includes('DB') || types.includes('DB')) &&
-      (!chosen.some(g => g !== 'DB') || chosen.includes(types[0]));
+    return !restrictGames(chosen) || games.get(row).some(type => chosen.includes(type));
   }
   const matches = (text, term) => text.toLowerCase().includes(term.trim().toLowerCase());
   function matchesClub(c, term) {
@@ -182,7 +197,8 @@
     const filtered = rows.filter(row => {
       const {clubKey,club,network,blind} = row.dataset;
       const occupied = counts.get(row);
-      return (!scope || clubKey === scope) && matches(club,live.search) && gameMatches(row,live.activeGames) &&
+      return (view !== 'favorites' || favorites.has(Number(row.dataset.id))) &&
+        (!scope || clubKey === scope) && matches(club,live.search) && gameMatches(row,live.activeGames) &&
         (!live.activeNetworks.length || live.activeNetworks.includes(network)) &&
         (live.tableSizes.length !== 1 || live.tableSizes.includes(sizes.get(row))) &&
         (!live.minPlayers || occupied >= +live.minPlayers) && (!live.maxPlayers || occupied <= +live.maxPlayers) &&
@@ -199,11 +215,21 @@
     }
     // Keep screen-reader and tab order aligned with the displayed sort.
     if (showing.some((row,i) => wrap.children[i] !== row)) wrap.prepend(...showing);
+    requestAnimationFrame(measureNames);
     const count = filtered.length;
-    $('#table-count').textContent = count ? count + (count === 1 ? ' table' : ' tables') + (count > visible ? ' · showing ' + visible : '') : '';
+    const total = element('b','',count + (count === 1 ? ' table' : ' tables'));
+    $('#table-count').replaceChildren(total, count > visible ? ' · showing ' + visible : '');
     $('#load-more-btn').hidden = count <= visible;
-    $('#table-empty').hidden = count > 0;
-    $('#table-empty').textContent = !rows.length || (scope && !byClub.has(scope)) ? 'No live tables right now.' : 'No matching tables. Try resetting your filters.';
+    const empty = $('#table-empty');
+    empty.hidden = count > 0;
+    if (!count && view === 'favorites' && !rows.some(row => favorites.has(Number(row.dataset.id)))) {
+      const link = element('a','','Live tables');
+      link.href = '#live';
+      empty.replaceChildren(element('h2','',favorites.size ? 'No favorite tables are live right now' : 'No favorite tables yet'),
+        'Select the star on a table in ', link, ' to see it here.');
+    } else if (!count) {
+      empty.textContent = !rows.length || (scope && !byClub.has(scope)) ? 'No live tables right now.' : 'No matching tables. Try resetting your filters.';
+    }
     for (const [name,dir] of [['players',live.sortPlayersDir],['blinds',live.sortBlindsDir]]) {
       const b = $('#sort-'+name);
       b.dataset.sort = dir;
@@ -234,11 +260,7 @@
     menu.setAttribute('aria-haspopup','dialog');
     menu.onclick = () => {
       $('#actions-title').textContent = club.name;
-      for (const [id,map,label] of [['membership',mine,'My clubs'],['favorite',favorites,'Favorites']]) {
-        const item = $('#'+id+'-action');
-        item.textContent = (map.has(club.key) ? 'Remove from ' : 'Add to ') + label;
-        item.onclick = () => {actions.close(); changeList(map,club);};
-      }
+      $('#membership-action').onclick = () => {actions.close(); toggleMembership(club);};
       actions.showModal();
     };
     head.append(crest,info,menu);
@@ -262,12 +284,12 @@
   }
   function drawClubs() {
     const state = views[view];
-    const saved = view === 'favorites' ? favorites : mine;
+    const saved = mine;
     const results = [];
     if (access) for (const c of saved.values()) {
       const group = byClub.get(c.key) || [];
       if (!matchesClub(c,state.search) || (state.activeNetworks.length && !state.activeNetworks.includes(c.network)) ||
-          (state.liveOnly && !group.length) || (state.activeGames.length && !group.some(row => gameMatches(row,state.activeGames)))) continue;
+          (state.liveOnly && !group.length) || (restrictGames(state.activeGames) && !group.some(row => gameMatches(row,state.activeGames)))) continue;
       results.push({club:c,tables:group.length,players:group.reduce((n,row) => n+counts.get(row),0),
         formats:new Set(group.flatMap(row => games.get(row)))});
     }
@@ -283,22 +305,20 @@
       link.href = csrf ? '/verify-account' : '/signin_login';
       empty.append(link,' to view clubs.');
     } else if (saved.size) empty.textContent = 'No matching clubs. Try resetting your filters.';
-    else if (view === 'favorites') {
-      const link = element('a','','Live tables');
-      link.href = '#live';
-      empty.append(element('h2','','No favorites yet'),'Select the star next to a club in ',link,' to follow it here.');
-    } else empty.append(element('h2','','Your clubs will appear here'),'Use Add club to find a club you play in.');
+    else empty.append(element('h2','','Your clubs will appear here'),'Use Add club to find a club you play in.');
   }
 
   function drawChoices() {
     const list = $('#choices');
     const options = catalogue.filter(c => matchesClub(c, $('#picker-search').value));
+    options.sort((a,b) => Number(previousClubs.has(b.key)) - Number(previousClubs.has(a.key)));
     list.replaceChildren();
     if (!options.length) list.append(element('p','',catalogue.length ? 'No clubs match your search.' : 'No clubs available right now.'));
     for (const club of options) {
       const row = element('div','choice');
       const info = element('div','');
       info.append(element('strong','',club.name),element('small','',names[club.network]+(club.union ? ' · '+club.union : '')));
+      if (previousClubs.has(club.key)) info.append(element('small','previous-club','Previously starred club'));
       const add = element('button','');
       const update = () => {
         const added = mine.has(club.key);
@@ -307,7 +327,7 @@
         add.setAttribute('aria-label',(added ? 'Remove ' : 'Add ')+club.name+(added ? ' from' : ' to')+' My clubs');
       };
       update();
-      add.onclick = () => {changeList(mine,club); update();};
+      add.onclick = () => {toggleMembership(club); update();};
       row.append(platform(club.network),info,add);
       list.append(row);
     }
@@ -326,7 +346,7 @@
     for (const btn of all('.game-filter-btn')) btn.setAttribute('aria-pressed',String(s.activeGames.includes(btn.dataset.game)));
     for (const box of all('.networks input')) box.checked = s.activeNetworks.includes(box.value);
     let applied = s.activeGames.length + s.activeNetworks.length;
-    if (view === 'live') {
+    if (view !== 'my-clubs') {
       for (const [id,k] of Object.entries(ranges)) {
         $('#'+id).value = s[k];
         if (s[k]) applied++;
@@ -343,7 +363,7 @@
   }
   function redraw() {
     paintControls();
-    if (view === 'live') drawTables(); else drawClubs();
+    if (view === 'my-clubs') drawClubs(); else drawTables();
   }
   function changed() {
     if (draft) {paintControls();return;}
@@ -370,7 +390,7 @@
   $('#usd-mode').onchange = $('#mobile-usd').onchange = e => {live.usdMode=e.target.checked;changed();};
   search.oninput = () => {views[view].search=search.value;changed();};
   $('#clear-filters').onclick = () => {
-    Object.assign(draft||views[view],view === 'live' ? {...defaults(),usdMode:live.usdMode} : listDefaults());
+    Object.assign(draft||views[view],view === 'my-clubs' ? listDefaults() : {...defaults(),usdMode:live.usdMode});
     changed();
   };
   for (const [col,k] of [['players','sortPlayersDir'],['blinds','sortBlindsDir']]) {
@@ -384,6 +404,8 @@
   function arrange() {
     if (!mobile.matches && sheet.open) sheet.close();
     (mobile.matches ? sheet : $('#desktop-filters')).append(filters);
+    if (mobile.matches) $('.heading').append($('#table-count'));
+    else $('#sort-players').after($('#table-count'));
   }
   mobile.addEventListener('change',arrange);
   $('#open-filters').onclick = () => {
@@ -410,16 +432,18 @@
   }
   function navigate(event) {
     for (const d of all('dialog[open]')) d.close();
+    $('#table-name-tip').hidden = true;
     draft = null;
     const [route,id,origin] = location.hash.slice(1).split('/');
     view = Object.hasOwn(titles,route) ? route : 'live';
     body.dataset.view = view;
     scope = '';
-    live = views.live = savedLive;
+    views.live = savedLive;
+    live = view === 'favorites' ? views.favorites : savedLive;
     if (view === 'live' && id && access) {
       try {scope = decodeURIComponent(id);} catch {scope='';}
       from = origin === 'favorites' ? 'favorites' : 'my-clubs';
-      const club = known.get(scope) || mine.get(scope) || favorites.get(scope);
+      const club = known.get(scope) || mine.get(scope) || previousClubs.get(scope);
       if (!club) scope = '';
       else {
         $('#club-scope strong').textContent = club.name;
@@ -445,8 +469,53 @@
   window.addEventListener('hashchange',navigate);
   window.addEventListener('tr-page-view-restored', () => {visible=window.trPageView?.expanded || 15; redraw();});
   arrange();
-  paintStars();
+  rows.forEach(paintStar);
   navigate();
+
+  // The shortened single-line name always has a full, accessible version on tap or focus.
+  const nameTip = $('#table-name-tip');
+  let activeName, activeNameY;
+  function closeName() {
+    nameTip.hidden = true;
+    activeName = null;
+  }
+  function showName(target) {
+    const box = target.getBoundingClientRect();
+    activeName = target;
+    activeNameY = box.top;
+    nameTip.textContent = target.textContent;
+    nameTip.hidden = false;
+    nameTip.style.left = Math.max(8,Math.min(box.left,innerWidth-nameTip.offsetWidth-8)) + 'px';
+    nameTip.style.top = (box.bottom + nameTip.offsetHeight + 12 < innerHeight ?
+      box.bottom + 6 : Math.max(8,box.top - nameTip.offsetHeight - 6)) + 'px';
+  }
+  function measureNames() {
+    if (view === 'my-clubs') return;
+    const targets = all('.table-row:not([hidden]) .table-name:not([data-name-help])');
+    const clipped = targets.map(t => t.scrollWidth > t.clientWidth);
+    targets.forEach((t,i) => {
+      if (clipped[i]) {t.tabIndex = 0; t.setAttribute('role','button');}
+      else {t.removeAttribute('tabindex'); t.removeAttribute('role');}
+    });
+  }
+  for (const event of ['pointerover','focusin','click']) document.addEventListener(event, e => {
+    const target = e.target.closest('.table-name[role="button"]');
+    if (target) showName(target);
+    else if (event !== 'pointerover') closeName();
+  });
+  document.addEventListener('pointerout', e => {if (e.pointerType === 'mouse' && e.target === activeName) closeName();});
+  document.addEventListener('focusout', e => {if (e.target === activeName) closeName();});
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeName();
+    if (['Enter',' '].includes(e.key) && e.target.matches('.table-name[role="button"]')) {
+      e.preventDefault(); showName(e.target);
+    }
+  });
+  window.addEventListener('scroll', () => {
+    if (activeName && Math.abs(activeName.getBoundingClientRect().top - activeNameY) > 1) closeName();
+  },true);
+  window.addEventListener('resize',() => {closeName();measureNames();});
+  document.fonts.ready.then(measureNames);
 
   // Do not interrupt input, a menu, contacts, mobile filters or a pending preference write.
   const started = Date.now();
