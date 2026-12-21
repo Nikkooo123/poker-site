@@ -174,7 +174,7 @@ body[data-view="my-clubs"] .search{background:#17372bbd;border-color:#90f0b8a8}
 #sort-blinds{grid-column:5}
 .club-caption{grid-column:7;padding-left:5.8rem;font-size:1.06rem}
 [data-sort="desc"],[data-sort="asc"]{color:var(--accent)}
-[data-sort="asc"] .ico-sort{transform:rotate(180deg)}
+[data-sort="asc"] .ico-sort{transform:scaleY(-1)}
 [data-sort="asc"] .ico-sort,[data-sort="desc"] .ico-sort{clip-path:inset(0 0 0 50%);margin-left:-.57em}
 #tables-wrap{display:flex;flex-direction:column;gap:.3rem}
 .table-row{min-height:4.31rem;background:linear-gradient(110deg,#1d1d1f 0%,#181819 47%,#1b1b1c);border-radius:.75rem;overflow:hidden;box-shadow:0 1px 3px #0002}
