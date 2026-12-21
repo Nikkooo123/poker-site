@@ -28,7 +28,19 @@ body .tr-chat-launcher .tr-support-count{position:absolute;top:-7px;right:-3px}
   --tr-action:radial-gradient(ellipse at 55% 130%,#008441,transparent 80%),linear-gradient(120deg,#005827,#003f24);
   --tr-focus:0 0 0 3px #00e6b722;
   --tr-studio:#031c11 url(emerald-studio.webp) left center / cover no-repeat;
+  --tr-chips:url(live-radar-660.webp);
   color-scheme:dark;
+}
+/* Match the photograph to its rendered width in device pixels. Large reductions
+   break up the fine radar rings in browsers that sample CSS backgrounds directly. */
+@supports (background-image:image-set(url(live-radar.webp) 1x)){
+  :root{--tr-chips:image-set(url(live-radar-660.webp) 1.5x,url(live-radar-1320.webp) 3x,url(live-radar.webp) 4.5x)}
+  @media(max-width:550px){
+    :root{--tr-chips:image-set(url(live-radar-330.webp) 1x,url(live-radar-660.webp) 2x,url(live-radar-1320.webp) 4x,url(live-radar.webp) 6x)}
+  }
+  @media(max-width:440px){
+    :root{--tr-chips:image-set(url(live-radar-330.webp) 1.25x,url(live-radar-660.webp) 2.5x,url(live-radar-1320.webp) 5x)}
+  }
 }
 .tr-account{position:relative;z-index:100;font:14px/1.4 var(--tr-font);min-width:0}
 .tr-account summary{display:flex;list-style:none;align-items:center;gap:11px;color:var(--tr-text);cursor:pointer;font:500 17px var(--display)}

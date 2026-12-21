@@ -49,14 +49,14 @@ select option{background:#222224}
 .tr-site-main.tr-wide{max-width:1300px;width:min(1300px,calc(100% - 145px))}
 .tr-page-title,.tr-tool h1{
   display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;
-  background:var(--tr-studio);border-radius:15px;min-height:clamp(120px,11.2vw,158px);
+  background:var(--tr-studio);background-size:98% 100%;border-radius:15px;min-height:clamp(120px,11.2vw,158px);
   padding:24px 38% 24px 4%;margin:0 0 23px;font:730 clamp(30px,2.8vw,43px)/1.1 var(--display);
   color:white;text-shadow:0 3px 5px #0008
 }
 .tr-page-title::after,.tr-tool h1::after{
-  content:"";position:absolute;inset:0 0 0 auto;width:min(42%,420px);z-index:-1;
-  background:url(live-radar-1320.webp) right 30%/auto 110% no-repeat;
-  mask-image:linear-gradient(90deg,transparent,#000 26%)
+  content:"";position:absolute;right:0;top:-3.3%;height:111%;aspect-ratio:1983/793;
+  background:var(--tr-chips) center/100% 100% no-repeat;
+  mask-image:linear-gradient(90deg,transparent 3%,black 27%);z-index:-1;pointer-events:none
 }
 .tr-page-intro{font-size:16px;line-height:1.58;margin:0 0 22px}
 .tr-site-footer{padding:23px 0 32px;border-top:1px solid var(--tr-line);display:flex;justify-content:center;flex-wrap:wrap;gap:12px 25px;font-size:13px;color:#b5bfbd}
@@ -167,8 +167,12 @@ select option{background:#222224}
   .tr-destinations{justify-content:space-evenly;gap:8px}
   .tr-destinations a{font-size:14px;gap:6px}.tr-destinations svg{width:17px}
   .tr-site-main,.tr-site-main.tr-wide{width:94%;margin-block:12px 30px}
-  .tr-page-title,.tr-tool h1{min-height:clamp(88px,21vw,123px);font-size:clamp(23px,5.7vw,32px);padding:18px 39% 18px 5%;margin-bottom:16px;border-radius:12px}
-  .tr-page-title::after,.tr-tool h1::after{width:50%;background-position:right 30%;background-size:100% 108%;mask-image:linear-gradient(90deg,transparent,black 26%)}
+  .tr-page-title,.tr-tool h1{
+    min-height:clamp(74px,21.5vw,123px);font-size:clamp(18px,5.7vw,32px);
+    padding-block:clamp(11px,3.3vw,18px);padding-inline:5% 43%;
+    margin-bottom:16px;border-radius:12px;background-size:78% 100%
+  }
+  .tr-page-title::after,.tr-tool h1::after{max-width:61%;background-size:cover;background-position:78% center}
   .plans,.tr-payment-grid,.tr-site-main [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:minmax(0,1fr)!important}
   .tr-site-main :is(.account,.plan,.glass,.tr-info-card){padding:17px!important}
   .tr-profile .identity,.tr-workspace-nav{flex-wrap:wrap;gap:9px}

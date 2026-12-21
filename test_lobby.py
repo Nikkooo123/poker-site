@@ -85,7 +85,7 @@ class LobbyTests(unittest.TestCase):
 
     def test_static_directory_and_account_bound_lists(self):
         client = TestClient(app, base_url='https://testserver')
-        for name in ('common.css','chat.css','site.css','workspaces.css','lobby.css','lobby.js','clubs.webp','emerald-studio.webp','live-radar.webp','live-radar-660.webp','radar-mark.svg'):
+        for name in ('common.css','chat.css','site.css','workspaces.css','lobby.css','lobby.js','clubs.webp','emerald-studio.webp','live-radar.webp','live-radar-330.webp','live-radar-660.webp','live-radar-1320.webp','radar-mark.svg'):
             self.assertEqual(client.get('/assets/lobby/' + name).status_code, 200)
         req = SimpleNamespace(session={})
         user = dict(username='User',email='user@example.test',table_filters={'myClubs':[]})
