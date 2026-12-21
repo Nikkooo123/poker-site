@@ -136,9 +136,10 @@ option{background:#242627}
 .hero::after,.heading::after{
   position:absolute;right:0;top:calc((100% - var(--photo-height)) * .3);height:var(--photo-height);
   aspect-ratio:1983/793;background:url(live-radar.webp) center/100% 100% no-repeat;
+  background-image:image-set(url(live-radar-660.webp) 1x,url(live-radar-1320.webp) 2x,url(live-radar.webp) 3x);
   mask-image:linear-gradient(to right,transparent 7%,black 26%);pointer-events:none;z-index:-1
 }
-.hero::after{content:"";--photo-height:111%;background-image:image-set(url(live-radar-660.webp) 1x,url(live-radar-1320.webp) 2x,url(live-radar.webp) 3x)}
+.hero::after{content:"";--photo-height:111%}
 .heading h1{display:flex;align-items:center;font-size:2.86rem;letter-spacing:.015em;font-weight:750;line-height:1.12;text-shadow:0 3px 5px #0009}
 .ico-waves{width:.67em;height:.67em;color:#00f18a;margin-left:.24em;stroke-width:2}
 .heading p{font-size:1.28rem;letter-spacing:.012em}
@@ -369,7 +370,7 @@ dialog .search{background:#101213}
   .heading #table-count{align-self:flex-start;color:#d7eee4;font-size:clamp(11px,3.15vw,16px);white-space:nowrap}
   .heading #table-count b{color:#92f5bc}
   .heading h1{font-size:min(6.7vw,2.2rem);letter-spacing:.005em;transform:scaleX(1.07);transform-origin:left center}
-  .heading::after{content:"";--photo-height:110%;background-image:image-set(url(live-radar-330.webp) 1x,url(live-radar-660.webp) 2x,url(live-radar-1320.webp) 3x)}
+  .heading::after{content:"";--photo-height:110%}
   body[data-view="my-clubs"] .heading::after{width:52%}
   .search-line,body[data-view="my-clubs"] .search-line{width:100%;gap:.56rem;margin-top:.71rem}
   .search{border-radius:.65rem;min-height:2.36rem;font-size:1.05rem;background:linear-gradient(120deg,#19191b,#1a1a1b);padding:0 .83rem;gap:.7em}
@@ -471,6 +472,9 @@ dialog .search{background:#101213}
   .sizes button{min-height:2.2rem}
   .apply{border-top:1px solid #ffffff50;padding-top:.86rem}
   #apply-filters{width:100%;min-height:2.8rem;font:650 1.17rem var(--display);background:#006b38;border-color:#04d994}
+}
+@media(max-width:540px){
+  .heading::after{background-image:image-set(url(live-radar-330.webp) 1x,url(live-radar-660.webp) 2x,url(live-radar-1320.webp) 3x)}
 }
 @media(max-width:369px){
   .top-inner{padding:0 2%}.brand{font-size:1.2rem;column-gap:.34rem}.brand small{font-size:.73rem}.signin{padding:0 .63rem}
