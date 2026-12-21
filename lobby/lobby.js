@@ -424,7 +424,7 @@
     // Keep one buy-in per table across screen rotations and layout changes.
     for (const amount of all(mobile.matches ? '.minimum .buyin' : '.extras .buyin')) {
       const row = amount.closest('.table-row');
-      row.querySelector(mobile.matches ? '.extras' : '.minimum').prepend(amount);
+      row.querySelector(mobile.matches ? '.extras' : '.minimum').append(amount);
     }
   }
   mobile.addEventListener('change',arrange);

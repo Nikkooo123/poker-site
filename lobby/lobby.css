@@ -422,18 +422,17 @@ dialog .search{background:#101213}
   .tr-usd-equivalent{grid-area:2/3/3/5;align-self:start;font:.78rem/1.1 Lato,sans-serif;color:#00efe8;padding:.16rem .11rem 0 1.12rem;overflow-wrap:anywhere}
   .tr-usd-equivalent.long{font-size:.68rem;padding-left:.55rem}
   .table-row:has(.tr-usd-equivalent[hidden]) .stakes strong,.table-row:has(.tr-usd-equivalent[hidden]) .currency{grid-row:1/3;align-self:center}
-  .table-meta{grid-area:1/5/3/6;position:relative;text-align:right;padding:.4rem .5rem .4rem .3rem;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+  .table-meta{grid-area:1/5/3/6;min-height:max(63px,4.15rem);position:relative;text-align:right;padding:.27rem .5rem .27rem .3rem;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
   .table-meta::before{left:0;right:auto;top:15%;height:70%}
   .table-name{font-size:.96rem;line-height:1.16}
-  .extras{margin-top:.27rem;justify-content:flex-end;gap:.24rem}
-  /* Keep the buy-in beside the first tag, wrapping extra tags individually. */
-  .extras .tr-feature-tags{display:contents!important}
-  .extras .tr-currency-unit{flex-basis:100%}
+  .extras{margin-top:.16rem;flex-flow:column nowrap;align-items:flex-end;gap:.15rem;min-height:0}
+  .extras .tr-feature-tags{justify-content:flex-end!important}
+  .extras .tr-currency-unit{order:1}
   .extras .tr-vpip-badge{padding-inline:5px!important}
   .extras .tr-vpip-badge:not(:only-child){padding-inline:3px!important}
   .extras .tr-feature-icon{flex-basis:1.3rem!important;width:1.3rem!important;height:1.3rem!important}
   .minimum{display:none}
-  .buyin{font-size:.7rem;order:-1}
+  .buyin{font-size:max(11px,.7rem);line-height:1.12;max-width:100%;white-space:normal;overflow-wrap:anywhere}
   .network{grid-area:3/2/4/3;position:relative;min-height:1.96rem}
   .network .platform{width:2rem;height:1.94rem}
   .network .clubgg{width:2.34rem}
