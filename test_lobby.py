@@ -61,7 +61,15 @@ class LobbyTests(unittest.TestCase):
                                        players='2/5', tags='bomb', buyin='800'), show_club=True, can_join=True)
         self.assertIn('>River</div>', html)
         self.assertIn('data-table-name="PLO5 - River"', html)
-        self.assertLess(html.index('class="tr-feature-tags"'), html.index('class="buyin"'))
+        self.assertEqual(html.count('class="buyin"'), 1)
+        self.assertIn('>Min. 800</small>', html)
+        columns = ['tr-feature-tags', 'stakes', 'minimum', 'buyin', 'network']
+        positions = [html.index(f'class="{name}"') for name in columns]
+        self.assertEqual(positions, sorted(positions))
+        no_buyin = render_public_card(dict(id=14, club='Blue', game='NLH', players='2/6'),
+                                      show_club=True, can_join=True)
+        self.assertIn('<div class="minimum"></div>', no_buyin)
+        self.assertNotIn('class="buyin"', no_buyin)
 
     def test_join_contacts_and_public_copy(self):
         table = dict(id=42, club='Meadow', game='NLH', table_name='River',
@@ -102,7 +110,8 @@ class LobbyTests(unittest.TestCase):
 
     def test_static_directory_and_account_bound_lists(self):
         client = TestClient(app, base_url='https://testserver')
-        for name in ('common.css','chat.css','site.css','workspaces.css','lobby.css','lobby.js','clubs.webp','emerald-studio.webp','live-radar.webp','live-radar-330.webp','live-radar-660.webp','live-radar-1320.webp','radar-mark.svg'):
+        for name in ('common.css','chat.css','site.css','workspaces.css','lobby.css','lobby.js',
+                     'nunito-latin-700-normal.woff2','nunito-cyrillic-700-normal.woff2','clubs.webp','emerald-studio.webp','live-radar.webp','live-radar-330.webp','live-radar-660.webp','live-radar-1320.webp','radar-mark.svg'):
             self.assertEqual(client.get('/assets/lobby/' + name).status_code, 200)
         req = SimpleNamespace(session={})
         user = dict(username='User',email='user@example.test',table_filters={'myClubs':[]})

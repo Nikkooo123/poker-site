@@ -305,6 +305,7 @@
     if (state.order === 'recent') results.reverse();
     else results.sort((a,b) => (state.order === 'name' ? 0 : b[state.order]-a[state.order]) || a.club.name.localeCompare(b.club.name));
     $('#club-grid').replaceChildren(...results.map(clubCard));
+    requestAnimationFrame(measureNames);
     const empty = $('#club-empty');
     empty.hidden = !!results.length;
     empty.replaceChildren();
@@ -420,6 +421,11 @@
     (mobile.matches ? sheet : $('#desktop-filters')).append(filters);
     if (mobile.matches) $('.search-line').after($('#table-count'));
     else $('#sort-players').after($('#table-count'));
+    // Keep one buy-in per table across screen rotations and layout changes.
+    for (const amount of all(mobile.matches ? '.minimum .buyin' : '.extras .buyin')) {
+      const row = amount.closest('.table-row');
+      row.querySelector(mobile.matches ? '.extras' : '.minimum').prepend(amount);
+    }
   }
   mobile.addEventListener('change',arrange);
   $('#open-filters').onclick = () => {
@@ -504,16 +510,18 @@
       box.bottom + 6 : Math.max(8,box.top - nameTip.offsetHeight - 6)) + 'px';
   }
   function measureNames() {
-    if (view === 'my-clubs') return;
-    const targets = all('.table-row:not([hidden]) .table-name:not([data-name-help])');
+    const targets = view === 'my-clubs'
+      ? all('.club-info h2, .club-details span')
+      : all('.table-row:not([hidden]) :is(.table-name, .club-title strong, .union):not([data-name-help]), #club-scope:not([hidden]) strong');
     const clipped = targets.map(t => t.scrollWidth > t.clientWidth);
     targets.forEach((t,i) => {
+      t.classList.toggle('clipped-name', clipped[i]);
       if (clipped[i]) {t.tabIndex = 0; t.setAttribute('role','button');}
       else {t.removeAttribute('tabindex'); t.removeAttribute('role');}
     });
   }
   for (const event of ['pointerover','focusin','click']) document.addEventListener(event, e => {
-    const target = e.target.closest('.table-name[role="button"]');
+    const target = e.target.closest('.clipped-name');
     if (target) showName(target);
     else if (event !== 'pointerover') closeName();
   });
@@ -521,7 +529,7 @@
   document.addEventListener('focusout', e => {if (e.target === activeName) closeName();});
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeName();
-    if (['Enter',' '].includes(e.key) && e.target.matches('.table-name[role="button"]')) {
+    if (['Enter',' '].includes(e.key) && e.target.matches('.clipped-name')) {
       e.preventDefault(); showName(e.target);
     }
   });

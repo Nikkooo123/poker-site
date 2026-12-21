@@ -301,12 +301,13 @@ def render_public_card(table: dict, show_club=False, can_join=False) -> str:
       <div class="currency">{currency_badge(table.get("currency"))}</div>
       <div class="table-meta">
         <div class="table-name" {name_help_attrs}>{display_name}</div>
-        <div class="extras">{_render_tags(tags_raw)}{amount}</div>
+        <div class="extras">{_render_tags(tags_raw)}</div>
       </div>
       <div class="stakes">
         <strong>{blinds}</strong>
         <span class="tr-usd-equivalent" hidden title="{usd_label} · Indicative 1 USDT ≈ 1 USD">{conversion}</span>
       </div>
+      <div class="minimum">{amount}</div>
       <div class="network">{net_icon}</div>
       <div class="club-cell">
         <div class="club-title"><strong {name_help_attrs}>{club_name}</strong>{star}</div>
