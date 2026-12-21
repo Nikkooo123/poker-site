@@ -162,8 +162,8 @@ def render_site_theme() -> str:
     .tr-site-header{border-bottom-color:var(--tr-line)}
     .tr-brand{display:inline-flex;align-items:center;gap:10px;flex-shrink:0;white-space:nowrap}
     .tr-brand-live{margin-inline-start:9px;display:inline-flex;align-items:center;gap:5px;color:#9fdec1;font-size:10px;font-weight:700;letter-spacing:.09em}
-    .tr-brand-live::before{content:"";width:8px;height:8px;border-radius:50%;background:#6affac;box-shadow:0 0 7px #54ff9da0;animation:tr-live-pulse 2.6s ease-in-out infinite}
-    @keyframes tr-live-pulse{0%,100%{opacity:1;box-shadow:0 0 10px 2px #54ff9da0}50%{opacity:.62;box-shadow:0 0 3px #54ff9d50}}
+    .tr-brand-live::before{content:"";width:8px;height:8px;border-radius:50%;background:#6affac;box-shadow:0 0 7px #54ff9da0;animation:tr-live-pulse 1.9s ease-in-out infinite}
+    @keyframes tr-live-pulse{0%,8%,100%{opacity:1;background-color:#6affac;box-shadow:0 0 5px #6affac,0 0 12px 1px #54ff9db3}54%{opacity:.18;background-color:#a3b4b4;box-shadow:0 0 0 transparent,0 0 0 transparent}}
     @media(prefers-reduced-motion:reduce){.tr-brand-live::before{animation:none}}
     @media(max-width:480px){.tr-brand{gap:6px}.tr-brand-live{margin-inline-start:5px}.tr-brand .tr-brand-name{font-size:20px!important}.tr-brand img{width:32px;height:32px}}
     @media(min-width:1121px){.tr-directory .tr-table-metrics{align-self:stretch}.tr-directory .tr-table-metrics>.tr-feature-tags:only-child{margin-top:auto!important;margin-bottom:7px}}

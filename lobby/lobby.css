@@ -42,8 +42,11 @@ body[data-view="my-clubs"] .topbar{background:#0a1010;border-color:#ffffff26}
 .brand b{font-weight:400;color:var(--accent)}
 .brand strong{color:var(--accent);gap:.48em;font:500 .98rem var(--display);letter-spacing:.01em;margin-left:.48rem}
 .brand strong::before,.stats span:first-child::before{content:"";width:.58em;height:.58em;background:currentColor;border-radius:50%;box-shadow:0 0 .85em color-mix(in srgb,currentColor,transparent 40%)}
-.brand strong::before{animation:pulse 2s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.62;box-shadow:0 0 5px currentColor}}
+.brand strong::before{animation:pulse 1.9s ease-in-out infinite}
+@keyframes pulse{
+  0%,8%,100%{opacity:1;background-color:currentColor;box-shadow:0 0 .36em currentColor,0 0 .85em .08em color-mix(in srgb,currentColor 70%,transparent)}
+  54%{opacity:.18;background-color:#a3b4b4;box-shadow:0 0 0 transparent,0 0 0 transparent}
+}
 .brand small{display:none}
 .tabs{gap:2.2rem;position:relative;margin-right:auto;height:100%;white-space:nowrap}
 .tabs::before{content:"";height:40%;width:1px;background:#ffffff2b;margin-right:1rem}
@@ -128,11 +131,14 @@ option{background:#242627}
 }
 
 /* Artwork stays separate from headings, controls and search. */
-.hero{width:100%;min-width:0;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1rem;aspect-ratio:5.26;border-radius:.9rem;overflow:hidden;padding:0 4.6%;background:radial-gradient(ellipse at 46% 140%,#049449 0%,transparent 48%),linear-gradient(133deg,#002904,#00371d 58%,#001309)}
-.hero::before,.hero::after,.heading::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
-.hero::before{background:url(wave.webp) left top/56% 27% no-repeat;mask-image:linear-gradient(#000 0%,transparent 27%)}
-.hero::after{background:url(live-radar.webp) right 30%/auto 111% no-repeat;background-image:image-set(url(live-radar-660.webp) 1x,url(live-radar-1320.webp) 2x,url(live-radar.webp) 3x);mask-image:linear-gradient(to right,transparent 47%,black 58%)}
-.heading::before{background:url(silk.webp) left bottom/62% 39% no-repeat;mask-image:linear-gradient(transparent 61%,black 83%);z-index:-2}
+.hero{width:100%;min-width:0;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1rem;aspect-ratio:5.26;border-radius:.9rem;overflow:hidden;padding:0 4.6%;--studio:#00180f url(emerald-studio.webp) left center / var(--studio-width,94%) 100% no-repeat;background:var(--studio)}
+/* Anchor the fade to the photo so it always ends before the first chip. */
+.hero::after,.heading::after{
+  position:absolute;right:0;top:calc((100% - var(--photo-height)) * .3);height:var(--photo-height);
+  aspect-ratio:1983/793;background:url(live-radar.webp) center/100% 100% no-repeat;
+  mask-image:linear-gradient(to right,transparent 7%,black 26%);pointer-events:none;z-index:-1
+}
+.hero::after{content:"";--photo-height:111%;background-image:image-set(url(live-radar-660.webp) 1x,url(live-radar-1320.webp) 2x,url(live-radar.webp) 3x)}
 .heading h1{display:flex;align-items:center;font-size:2.86rem;letter-spacing:.015em;font-weight:750;line-height:1.12;text-shadow:0 3px 5px #0009}
 .ico-waves{width:.67em;height:.67em;color:#00f18a;margin-left:.24em;stroke-width:2}
 .heading p{font-size:1.28rem;letter-spacing:.012em}
@@ -150,9 +156,8 @@ option{background:#242627}
 .search input{background:transparent;border:0;outline:0;width:100%;padding:0;height:2rem}
 .search:focus-within{border-color:var(--accent)}
 .search input::placeholder{opacity:1;color:#e1e4e2}
-body[data-view="my-clubs"] .hero{aspect-ratio:5.35;gap:1rem;padding:0 4%;background:radial-gradient(ellipse at 60% 128%,#047841,transparent 57%),linear-gradient(115deg,#002119,#022d1d 65%,#00321c);box-shadow:inset 0 0 0 1px var(--line)}
-body[data-view="my-clubs"] .hero::before{background-image:url(glow.webp);background-size:65% 35%;mask-image:linear-gradient(black,transparent 35%)}
-body[data-view="my-clubs"] .hero::after{background-image:url(clubs.webp);background-size:auto 100%;mask-image:linear-gradient(to right,transparent 58%,black 62%)}
+body[data-view="my-clubs"] .hero{aspect-ratio:5.35;gap:1rem;padding:0 4%;box-shadow:inset 0 0 0 1px var(--line)}
+body[data-view="my-clubs"] :is(.hero,.heading)::after{--photo-height:100%;width:42.5%;background-image:url(clubs.webp);mask-image:linear-gradient(to right,transparent,black 8%)}
 body[data-view="my-clubs"] .search-line{width:58.5%}
 body[data-view="my-clubs"] .search{background:#17372bbd;border-color:#90f0b8a8}
 #add-club{background:var(--mint);color:#00180d;font-weight:700;white-space:nowrap;padding:.52em 1.15em;border-radius:.54rem;min-height:2.36rem;flex:none}
@@ -316,8 +321,7 @@ dialog .search{background:#101213}
   .table-row,.table-head{grid-template-columns:3.4% 13.2% 4.65% 22.55% 14.85% 6.5% minmax(0,1fr) 9.5%}
   .heading h1{font-size:2.55rem}.heading p{font-size:1.2rem}
   .hero,body[data-view="my-clubs"] .hero{gap:.6rem;min-height:130px}
-  .hero::after{background-size:auto 108%;mask-image:linear-gradient(90deg,transparent 46%,black 56%)}
-  body[data-view="my-clubs"] .hero::after{background-size:42% 100%}
+  .hero::after{--photo-height:108%}
   .club-card{padding:.65rem}.card-head{gap:.5rem}.club-info h2{font-size:1.35rem}
   .crest{width:4.8rem}.stats span{font-size:.9rem}.stats span+span{padding-left:.6rem}
   .formats{gap:.23rem}.formats span{font-size:.8rem;padding:.28rem .4rem}
@@ -358,16 +362,15 @@ dialog .search{background:#101213}
   .tabs a[aria-current]{font-weight:700}
   .tabs .ico{width:1.52rem;height:1.52rem}
   .tabs a::after{height:3px;bottom:.5rem;width:73%;left:13.5%}
-  .hero,body[data-view="my-clubs"] .hero{display:block;overflow:visible;aspect-ratio:auto;padding:0;border-radius:0;background:none;box-shadow:none}
-  .hero::before,.hero::after,body[data-view="my-clubs"] .hero::before,body[data-view="my-clubs"] .hero::after{content:none}
-  .heading{isolation:isolate;overflow:hidden;border-radius:.63rem;display:flex;align-items:center;position:relative;aspect-ratio:4.35;padding-left:3.75%;background:radial-gradient(ellipse at 35% 146%,#00a255,transparent 60%),linear-gradient(120deg,#002800,#003915)}
+  .hero,body[data-view="my-clubs"] .hero{--studio-width:78%;display:block;overflow:visible;aspect-ratio:auto;padding:0;border-radius:0;background:none;box-shadow:none}
+  .hero::after{content:none}
+  .heading{isolation:isolate;overflow:hidden;border-radius:.63rem;display:flex;align-items:center;position:relative;aspect-ratio:4.35;padding-left:3.75%;background:var(--studio)}
   .heading{flex-direction:column;justify-content:center;align-items:flex-start;gap:.24rem}
   .heading #table-count{align-self:flex-start;color:#d7eee4;font-size:clamp(11px,3.15vw,16px);white-space:nowrap}
   .heading #table-count b{color:#92f5bc}
   .heading h1{font-size:min(6.7vw,2.2rem);letter-spacing:.005em;transform:scaleX(1.07);transform-origin:left center}
-  .heading::before{background:url(wave.webp) left top/62% 28% no-repeat,url(silk.webp) left bottom/65% 33% no-repeat;mask-image:linear-gradient(black,transparent 28%,transparent 67%,black)}
-  .heading::after{content:"";position:absolute;inset:0;z-index:-1;background:url(live-radar.webp) right 30%/auto 110% no-repeat;background-image:image-set(url(live-radar-330.webp) 1x,url(live-radar-660.webp) 2x,url(live-radar-1320.webp) 3x);mask-image:linear-gradient(to right,transparent 37%,black 52%)}
-  body[data-view="my-clubs"] .heading::after{background-image:url(clubs.webp);background-size:auto 100%;mask-image:linear-gradient(to right,transparent 48%,black 55%)}
+  .heading::after{content:"";--photo-height:110%;background-image:image-set(url(live-radar-330.webp) 1x,url(live-radar-660.webp) 2x,url(live-radar-1320.webp) 3x)}
+  body[data-view="my-clubs"] .heading::after{width:52%}
   .search-line,body[data-view="my-clubs"] .search-line{width:100%;gap:.56rem;margin-top:.71rem}
   .search{border-radius:.65rem;min-height:2.36rem;font-size:1.05rem;background:linear-gradient(120deg,#19191b,#1a1a1b);padding:0 .83rem;gap:.7em}
   .search input{font-size:max(16px,1em)}
