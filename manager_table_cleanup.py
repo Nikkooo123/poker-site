@@ -25,8 +25,8 @@ def signature(csrf,keep_id,ids):
 
 
 def page(body,status=200):
-    return HTMLResponse('''<!doctype html><html lang="en"><meta charset="utf-8"><title>Table cleanup · TableRadar</title>
-        <style>body{background:#142524;color:#e7f2ee;font:16px system-ui;max-width:850px;margin:40px auto;padding:20px}button,input,select{padding:10px;margin:8px;border-radius:7px}a{color:#8bdbc2}li{margin:5px}button{cursor:pointer}</style>'''+body+'</html>',
+    from brand import render_tool_shell
+    return HTMLResponse(render_tool_shell('Table cleanup',body),
         status_code=status,headers={'Cache-Control':'no-store'})
 
 

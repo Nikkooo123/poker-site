@@ -1,6 +1,6 @@
 from html import escape
 from social_auth_config import render_social_signin
-from brand import render_brand_logo, render_site_theme, render_site_footer
+from brand import render_site_header, render_brand_logo, render_site_theme, render_site_footer
 
 
 def auth_shell(content: str, title: str = "Auth", user=None) -> str:
@@ -8,7 +8,7 @@ def auth_shell(content: str, title: str = "Auth", user=None) -> str:
     account = render_account_menu(user) if user else '<a class="tr-button" href="/">← Back to tables</a>'
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>{escape(title)} · TableRadar</title>{render_site_theme()}</head><body style="margin:0">
-    <header class="tr-site-header">{render_brand_logo('/')}{account}</header>
+    {render_site_header(account)}
     <main class="tr-auth-body"><div class="tr-auth-wrap"><div class="tr-auth-panel">{content}</div></div></main>{render_site_footer()}</body></html>"""
 
 

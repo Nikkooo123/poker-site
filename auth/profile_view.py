@@ -4,7 +4,7 @@ from player_access import render_trial_notice, enabled as trial_enabled, remaini
 from host_lifecycle import has_host_access, awaiting_launch
 from html import escape
 from social_auth_config import render_social_connections
-from brand import render_brand_logo, render_site_theme, render_site_footer, render_host_listing_notice
+from brand import render_site_header, render_site_theme, render_site_footer, render_host_listing_notice
 
 
 def _safe(value, default=""):
@@ -252,16 +252,41 @@ def render_payment_page(*args, **kwargs) -> str:
     spec = product(plan)
     price = '$' + spec['price']
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{plan.title()} membership · TableRadar</title>{render_site_theme()}</head>
-    <body style="margin:0"><header class="tr-site-header">{render_brand_logo('/')}{render_account_menu(user)}</header><main class="tr-site-main"><h1 class="tr-page-title">{display_name(plan)} membership.</h1><p class="tr-page-intro">{price} USD for 30 days. {'Listing and manual monitoring of one club, plus Player access.' if spec['role']=='host' else 'Table information, filters, favorites and your profile.'}</p><span class="tr-status-pill">Payment setup in progress</span>
+    <body style="margin:0">{render_site_header(render_account_menu(user))}<main class="tr-site-main"><h1 class="tr-page-title">{display_name(plan)} membership.</h1><p class="tr-page-intro">{price} USD for 30 days. {'Listing and manual monitoring of one club, plus Player access.' if spec['role']=='host' else 'Table information, filters, favorites and your profile.'}</p><span class="tr-status-pill">Payment setup in progress</span>
     <div class="tr-payment-grid" style="margin:24px 0"><section class="tr-payment-choice"><h2>Crypto payment</h2><p>Choose your currency and network when crypto checkout becomes available.</p><ul><li>Bitcoin · Bitcoin</li><li>ETH · Ethereum</li><li>USDT · Ethereum (ERC-20)</li><li>USDT · TRON (TRC-20)</li><li>TRX · TRON</li></ul><button class="tr-button" disabled>Crypto checkout coming soon</button></section><section class="tr-payment-choice"><h2>Bank payment</h2><p>Bank payment details and available methods will appear here after the payment service is connected.</p><p>No bank or wallet details are collected on this page.</p><button class="tr-button" disabled>Bank payment coming soon</button></section></div>
     <p class="tr-page-intro">Payments and automatic renewal are not enabled yet. Selecting a plan does not activate or charge a subscription.</p><a class="tr-button" href="/profile">← Back to membership</a></main>{render_site_footer()}</body></html>"""
 
 
+_MENU_ICONS = {
+    "/profile": "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+    "/manager": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+    "/admin/club-requests": "M5 4h14v16H5z M9 2v4h6V2z M8 12l3 3 5-5",
+    "/host": "M3 20h18 M5 16v-5h3v5z M11 16V5h3v11z M17 16V8h3v8z",
+    "/about": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z M12 11v6 M12 7v.1",
+    "/faq": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z M9 9a3 3 0 1 1 5 2.2c-1.5 1-2 1.4-2 2.8 M12 17v.1",
+    "/terms": "M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4",
+    "/contact": "M3 5h18v14H3z M3 6l9 7 9-7",
+    "/logout": "M10 4H4v16h6 M9 12h12 M16 7l5 5-5 5",
+}
+
+
+def _menu_link(href, label):
+    return (f'<a href="{href}"><svg aria-hidden="true" viewBox="0 0 24 24">'
+            f'<path d="{_MENU_ICONS[href]}"/></svg>{label}</a>')
+
+
 def render_account_menu(user, *, compact=False):
-    host_link = '<a href="/host">Host dashboard</a>' if has_host_access(user) else ''
     manager = user.get("_is_manager") or user.get("staff_role") == "manager"
-    request_badge = '<span class="tr-club-request-count" data-club-request-count aria-live="polite" hidden></span>'
-    staff_links = f'<a href="/manager">Manager workspace</a><a href="/admin/club-requests">Club requests{request_badge}</a>' if manager else ''
+    links = [_menu_link("/profile", "My account")]
+    if manager:
+        badge = '<span class="tr-club-request-count" data-club-request-count aria-live="polite" hidden></span>'
+        links.extend([_menu_link("/manager", "Manager workspace"),
+                      _menu_link("/admin/club-requests", "Club requests" + badge)])
+    if has_host_access(user):
+        links.append(_menu_link("/host", "Host dashboard"))
+    links.extend([_menu_link("/about", "About Us"), _menu_link("/faq", "FAQ"),
+                  _menu_link("/terms", "Terms &amp; Conditions"), _menu_link("/contact", "Contact"),
+                  _menu_link("/logout", "Sign out")])
     request_count_script = r'''<script>(function(){
 const badges=document.querySelectorAll('[data-club-request-count]');if(!badges.length)return;
 let busy=false,disabled=false;
@@ -275,28 +300,16 @@ refresh();setInterval(refresh,15000);document.querySelector('.tr-account')?.addE
 window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
 })();</script>''' if manager else ''
     email = escape(str(user.get("email") or user.get("username") or "Account"))
-    summary = f'<span>{email}</span>'
-    if compact:
-        name = str(user.get("username") or user.get("email") or "Account").split("@")[0].strip() or "Account"
-        parts = name.replace(".", " ").replace("_", " ").split()
-        initials = "".join(word[0] for word in parts[:2]).upper() or name[:1].upper()
-        summary = f'<b class="avatar" aria-hidden="true">{escape(initials)}</b><span>{escape(name)}</span>'
-    return f'''<style>
-    .tr-account{{position:relative;font:13px/1.5 'Segoe UI',Arial,sans-serif;z-index:100;max-width:100%}}
-    .tr-account summary{{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 15px;border:1px solid #ffffff20;border-radius:12px;background:#203035;color:#edf3f2}}
-    .account-chevron{{flex:none;opacity:.8;transition:transform .18s}}.tr-account[open] .account-chevron{{transform:rotate(180deg);color:#78edb7}}
-    @media(prefers-reduced-motion:reduce){{.account-chevron{{transition:none}}}}
-    .tr-account summary::-webkit-details-marker{{display:none}}.tr-account summary:focus-visible{{outline:2px solid #a8d8c4;outline-offset:4px}}
-    .tr-account summary span{{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-    .tr-account-menu{{position:absolute;right:0;top:calc(100% + 9px);min-width:210px;max-width:calc(100vw - 40px);max-height:calc(100dvh - 110px);overflow-y:auto;padding:7px;background:#1e2a30;border:1px solid #ffffff20;border-radius:14px;box-shadow:0 15px 35px #0005}}
-    .tr-account-menu a{{display:block;padding:10px 12px;color:#e3efeb;text-decoration:none;border-radius:8px}}.tr-account-menu a:hover,.tr-account-menu a:focus-visible{{background:#ffffff0d}}
-    .tr-club-request-count{{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;margin-left:8px;border-radius:999px;background:#d84858;color:white;font-size:11px;font-weight:700;line-height:1;vertical-align:middle}}.tr-club-request-count[hidden]{{display:none!important}}
-    </style><details class="tr-account"><summary aria-label="Account menu">{summary}<svg aria-hidden="true" class="account-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><nav class="tr-account-menu" aria-label="Account"><a href="/profile">My account</a>{staff_links}{host_link}<a href="/about">About Us</a><a href="/faq">FAQ</a><a href="/terms">Terms &amp; Conditions</a><a href="/contact">Contact</a><a href="/logout">Sign out</a></nav></details>{request_count_script}'''
+    name = str(user.get("username") or user.get("email") or "Account").split("@")[0].strip() or "Account"
+    parts = name.replace(".", " ").replace("_", " ").split()
+    initials = "".join(word[0] for word in parts[:2]).upper() or name[:1].upper()
+    summary = f'<b class="avatar" aria-hidden="true">{escape(initials)}</b><span>{escape(name)}</span>'
+    return f'''<details class="tr-account"><summary aria-label="Account menu">{summary}<svg aria-hidden="true" class="account-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><nav class="tr-account-menu" aria-label="Account"><div class="tr-menu-identity">{email}</div>{''.join(links)}</nav></details>{request_count_script}'''
 
 
 """Responsive account page, with the existing plan and payment routes."""
 from html import escape
-from brand import render_brand_logo, render_site_theme, render_site_footer, render_host_listing_notice
+from brand import render_site_header, render_site_theme, render_site_footer, render_host_listing_notice
 
 
 
@@ -376,15 +389,8 @@ def render_profile(user):
     host_pro = plan_card('host_pro', 'Put your own club on the radar with broader coverage for a busier schedule.', ['Everything included in Player', 'Add one club of your own to the directory', 'Help more players discover your club and games', f"Manual monitoring of up to {PLANS['host_pro']['table_limit']} active tables", 'Host dashboard to manage your club details'])
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"><title>Profile · TableRadar</title>
-    <style>
-    :root{{--bg:#10171b;--panel:#192329;--text:#edf3f2;--muted:#a5b4b6;--line:rgba(200,223,221,.12);--accent:#a8d8c4}}
-    *{{box-sizing:border-box}}body{{margin:0;color:var(--text);font:15px/1.6 'Segoe UI',Arial,sans-serif;background:radial-gradient(ellipse at 12% 0%,#203d3c80,transparent 52%),radial-gradient(ellipse at 95% 60%,#332c3b60,transparent 50%),var(--bg);min-height:100vh}}
-    a{{color:inherit;text-decoration:none}}a:focus-visible{{outline:3px solid var(--accent);outline-offset:5px}}header{{max-width:1200px;margin:auto;padding:25px 36px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px}}.nav{{display:flex;gap:24px;align-items:center;color:var(--muted);font-size:13px}}.nav a:hover{{color:white}}.avatar{{width:44px;height:44px;border-radius:14px;background:#334b47;color:#d6f5e8;display:grid;place-items:center;font-weight:600;flex-shrink:0}}
-    main{{max-width:1120px;margin:auto;padding:46px 36px 64px}}.eyebrow{{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}}h1,h2,h3,p{{margin:0}}h1{{font-size:clamp(30px,4vw,42px);font-weight:600;letter-spacing:-.04em;margin:6px 0 8px}}.intro{{color:var(--muted);max-width:530px}}.layout{{display:grid;grid-template-columns:1fr;gap:32px;margin-top:18px;align-items:start}}.account dl{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}.account .identity{{margin-bottom:16px}}.panel,.plan{{border:1px solid var(--line);background:linear-gradient(145deg,#202d32e8,#172126e8);border-radius:22px;box-shadow:0 16px 40px #00000015}}
-    .account{{padding:26px}}.account-email-heading{{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:4px}}.account-email-heading dt{{margin:0}}#open-password-dialog{{appearance:none;background:none;border:0;box-shadow:none;padding:0;border-radius:0;font:inherit;font-size:12px;font-weight:400;color:var(--muted);cursor:pointer}}#open-password-dialog:hover{{color:var(--text);text-decoration:underline}}#open-password-dialog:focus-visible{{outline:2px solid var(--accent);outline-offset:4px}}.identity{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:center;margin-bottom:24px}}.identity-person{{grid-column:1/4;display:flex;align-items:center;gap:14px;min-width:0}}.identity-person>div:last-child{{min-width:0}}.identity #open-password-dialog{{grid-column:4;justify-self:start}}.identity strong{{display:block;overflow-wrap:anywhere;font-size:16px;font-weight:600}}.identity small{{color:var(--muted)}}.pill{{display:inline-flex;align-items:center;border:1px solid #a8d8c435;background:#a8d8c40c;border-radius:100px;padding:4px 10px;color:var(--accent);font-size:11px;white-space:nowrap}}.status{{padding-bottom:22px;border-bottom:1px solid var(--line);color:{'#a8d8c4' if active else '#b7bcc0'};font-size:12px}}dl{{margin:0}}dl>div{{padding-top:20px}}dt{{color:var(--muted);font-size:12px;margin-bottom:4px}}dd{{margin:0;font-size:14px;overflow-wrap:anywhere}}.back{{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);display:block;font-size:13px;color:var(--accent)}}.section-head{{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}}h2{{font-size:22px;font-weight:600;letter-spacing:-.025em}}.section-head p{{color:var(--muted);font-size:13px;margin-top:3px}}.plans{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}.plan{{padding:24px;display:flex;flex-direction:column;min-width:0}}.plan.selected{{border:2px solid #8db6c4;background:linear-gradient(145deg,#27404ae8,#1b2c34e8);box-shadow:0 0 0 4px #8db6c412}}.plan.selected .pill{{background:#8db6c426;border-color:#8db6c477;color:#d4e7ee;font-weight:700}}.plan-top{{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:29px}}.plan-top .eyebrow{{font-size:10px;letter-spacing:.08em}}h3{{font-size:28px;font-weight:500;letter-spacing:-.03em;margin:20px 0 5px}}.plan p{{color:var(--muted);font-size:13px;min-height:42px}}ul{{list-style:none;padding:24px 0;margin:0;flex:1}}li{{display:flex;gap:9px;font-size:12px;margin-bottom:13px}}li span{{color:var(--accent)}}.button{{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;border-radius:11px;font-size:13px;font-weight:600;border:1px solid var(--line);gap:10px}}.primary{{background:var(--accent);color:#152720;border-color:var(--accent)}}.primary:hover{{background:#bee9d8}}.secondary:hover{{background:#ffffff09}}.current{{color:#d4e7ee;background:#8db6c424;border-color:#8db6c477;font-weight:700}}.note{{color:var(--muted);font-size:12px;margin-top:20px}}footer{{margin-top:42px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:#86999c;font-size:11px;gap:16px}}
-    @media(max-width:1000px){{.identity{{grid-template-columns:minmax(0,1fr) auto}}.identity-person{{grid-column:1}}.identity #open-password-dialog{{grid-column:2}}.account dl{{grid-template-columns:repeat(2,minmax(0,1fr))}}.plans{{grid-template-columns:1fr}}.plan p{{min-height:0}}}}@media(max-width:680px){{.identity{{grid-template-columns:minmax(0,1fr);gap:12px}}.identity-person{{grid-column:1}}.identity #open-password-dialog{{grid-column:1;justify-self:end}}header{{padding:20px;flex-wrap:wrap}}main{{padding:30px 20px}}.layout{{grid-template-columns:1fr;gap:28px}}.nav .nav-label{{display:none}}.plans{{grid-template-columns:1fr}}.account{{padding:22px}}.account dl{{grid-template-columns:1fr}}footer{{flex-wrap:wrap}}}}
-    </style>{render_site_theme()}</head><body><header>{render_brand_logo("/")}<div class="nav">{render_account_menu(user)}</div></header>
-    <main><div class="eyebrow">Your TableRadar</div><h1>A place for your game.</h1><p class="intro">Your account details and membership settings, clearly separated.</p>
-    <div class="section-head" style="margin-top:34px"><div><h2>My profile</h2><p>Your personal account and current access.</p></div></div><div class="layout"><aside class="panel account" aria-label="Account details"><div class="identity"><div class="identity-person"><div class="avatar" aria-hidden="true">{initial}</div><div><strong>{username}</strong><small>TableRadar account</small></div></div>{password_control}</div><div class="status">● {status}</div><dl><div><dt>Email address</dt><dd>{email}</dd></div><div><dt>Member since</dt><dd>{registered}</dd></div><div><dt>Current membership</dt><dd>{current}{" · Free test" if testing and active else ""}</dd></div><div><dt>Valid until</dt><dd>{safe(user.get("plan_expires_at") or "Not recorded") if active else ("Starts when your listing is ready" if awaiting_launch(user) else "No active subscription")}</dd></div></dl>{social_connections}{privacy}<a class="back" href="/">← Back to tables</a></aside>
-    <section aria-labelledby="membership"><div class="section-head"><div><h2 id="membership">Manage membership</h2><p>{"Choose Player or Host for free during the friends preview. Your paid membership stays saved." if friends_preview_enabled() else "Private preview: try any plan free. No payment or renewal." if testing else "Player access or a Host membership for your club."}</p></div></div><div class="plans">{player}{host_starter}{host_pro}</div>{render_trial_notice(user)}{test_controls}{dashboard}</section></div><p class="note">Membership details are linked to your TableRadar account.</p>{security}{render_site_footer()}</main></body></html>'''
+    {render_site_theme()}</head><body>{render_site_header(render_account_menu(user))}
+    <main class="tr-site-main tr-profile"><h1 class="tr-page-title">My account</h1>
+    <div class="section-head"><div><h2>My profile</h2><p>Your personal account and current access.</p></div></div><div class="layout"><aside class="panel account" aria-label="Account details"><div class="identity"><div class="identity-person"><div class="avatar" aria-hidden="true">{initial}</div><div><strong>{username}</strong><small>TableRadar account</small></div></div>{password_control}</div><div class="status">● {status}</div><dl><div><dt>Email address</dt><dd>{email}</dd></div><div><dt>Member since</dt><dd>{registered}</dd></div><div><dt>Current membership</dt><dd>{current}{" · Free test" if testing and active else ""}</dd></div><div><dt>Valid until</dt><dd>{safe(user.get("plan_expires_at") or "Not recorded") if active else ("Starts when your listing is ready" if awaiting_launch(user) else "No active subscription")}</dd></div></dl>{social_connections}{privacy}<a class="back" href="/">← Back to tables</a></aside>
+    <section aria-labelledby="membership"><div class="section-head"><div><h2 id="membership">Manage membership</h2><p>{"Choose Player or Host for free during the friends preview. Your paid membership stays saved." if friends_preview_enabled() else "Private preview: try any plan free. No payment or renewal." if testing else "Player access or a Host membership for your club."}</p></div></div><div class="plans">{player}{host_starter}{host_pro}</div>{render_trial_notice(user)}{test_controls}{dashboard}</section></div><p class="note">Membership details are linked to your TableRadar account.</p>{security}</main>{render_site_footer()}</body></html>'''
 

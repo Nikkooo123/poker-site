@@ -53,7 +53,7 @@
   }
   function defaults() {
     return {activeGames:[], activeNetworks:[], tableSizes:[], minBlind:'', maxBlind:'', minPlayers:'', maxPlayers:'',
-      search:'', usdMode:true, sortPlayersDir:'', sortBlindsDir:'', sortPriority:['players','blinds']};
+      search:'', myClubsOnly:false, usdMode:true, sortPlayersDir:'', sortBlindsDir:'', sortPriority:['players','blinds']};
   }
   function legacy() {
     return {...defaults(), activeGames:load('active_games',[]).filter(g => g !== '6+'),
@@ -90,6 +90,7 @@
   const tableIds = initial.favoriteTables ?? load('favorite_tables', []);
   const favorites = new Set(Array.isArray(tableIds) ? tableIds.filter(Number.isSafeInteger) : []);
   const mine = asMap(initial.myClubs);
+  if (!access) savedLive.myClubsOnly = false;
   const records = map => Array.from(map.values(), ({key,name,network}) => ({key,name,network}));
   let view = 'live', scope = '', from = 'my-clubs', draft = null;
   let visible = Math.max(15, Number(window.trPageView?.expanded) || 15);
@@ -198,6 +199,7 @@
       const {clubKey,club,network,blind} = row.dataset;
       const occupied = counts.get(row);
       return (view !== 'favorites' || favorites.has(Number(row.dataset.id))) &&
+        (view !== 'live' || !live.myClubsOnly || mine.has(clubKey)) &&
         (!scope || clubKey === scope) && matches(club,live.search) && gameMatches(row,live.activeGames) &&
         (!live.activeNetworks.length || live.activeNetworks.includes(network)) &&
         (live.tableSizes.length !== 1 || live.tableSizes.includes(sizes.get(row))) &&
@@ -227,6 +229,12 @@
       link.href = '#live';
       empty.replaceChildren(element('h2','',favorites.size ? 'No favorite tables are live right now' : 'No favorite tables yet'),
         'Select the star on a table in ', link, ' to see it here.');
+    } else if (!count && view === 'live' && live.myClubsOnly && !mine.size) {
+      const link = element('a','','My clubs');
+      link.href = '#my-clubs';
+      empty.replaceChildren(element('h2','','No clubs added yet'), 'Open ', link, ' and select Add club to see its tables here.');
+    } else if (!count && view === 'live' && live.myClubsOnly && !rows.some(row => mine.has(row.dataset.clubKey))) {
+      empty.textContent = 'No live tables in your clubs right now.';
     } else if (!count) {
       empty.textContent = !rows.length || (scope && !byClub.has(scope)) ? 'No live tables right now.' : 'No matching tables. Try resetting your filters.';
     }
@@ -346,6 +354,10 @@
     for (const btn of all('.game-filter-btn')) btn.setAttribute('aria-pressed',String(s.activeGames.includes(btn.dataset.game)));
     for (const box of all('.networks input')) box.checked = s.activeNetworks.includes(box.value);
     let applied = s.activeGames.length + s.activeNetworks.length;
+    const showMine = view === 'live' && access && !scope;
+    $('#mine-toggle').hidden = !showMine;
+    $('#mine-only').checked = showMine && s.myClubsOnly;
+    if ($('#mine-only').checked) applied++;
     if (view !== 'my-clubs') {
       for (const [id,k] of Object.entries(ranges)) {
         $('#'+id).value = s[k];
@@ -385,6 +397,7 @@
       changed();
     };
   }
+  $('#mine-only').onchange = e => {(draft || live).myClubsOnly = e.target.checked; changed();};
   $('#live-only').onchange = e => {(draft||views[view]).liveOnly=e.target.checked; changed();};
   $('#club-sort').onchange = e => {(draft||views[view]).order=e.target.value; changed();};
   $('#usd-mode').onchange = $('#mobile-usd').onchange = e => {live.usdMode=e.target.checked;changed();};

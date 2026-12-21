@@ -1,7 +1,7 @@
 from membership_plans import HOST_GAME_COVERAGE, PLANS
 from player_access import friends_preview_enabled
 from html import escape
-from brand import BRAND_NAME, SUPPORT_EMAIL, INFO_EMAIL, TELEGRAM_URL, render_brand_logo, render_site_theme, render_site_footer
+from brand import BRAND_NAME, SUPPORT_EMAIL, INFO_EMAIL, TELEGRAM_URL, render_site_header, render_site_theme, render_site_footer
 
 BUSINESS_NAME = BRAND_NAME
 CONTACT_EMAIL = SUPPORT_EMAIL
@@ -24,8 +24,7 @@ def _shell(title: str, content: str, user=None) -> str:
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>{escape(title)} · {escape(BUSINESS_NAME)}</title>{render_site_theme()}</head>
-    <body style="margin:0"><header class="tr-site-header">{render_brand_logo('/')}
-    {account}</header>
+    <body style="margin:0">{render_site_header(account)}
     <main class="tr-site-main">{content}</main>{render_site_footer()}</body></html>"""
 
 

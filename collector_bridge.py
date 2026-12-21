@@ -6,9 +6,9 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from collector_sync import apply_snapshot
 
 
-PAGE='''<!doctype html><html lang="en"><meta charset="utf-8"><title>Collector sync · TableRadar</title>
-<style>body{background:#142524;color:#e7f2ee;font:16px system-ui;max-width:850px;margin:45px auto;padding:20px}button{padding:12px 18px;margin:8px;border-radius:8px;border:1px solid #87ad9e;background:#294b48;color:white}pre{white-space:pre-wrap}a{color:#87ddc3}</style>
-<h1>Local Collector sync</h1><p>Choose the Collector's <b>sync-outbox</b> folder once, then leave this page open.
+from brand import render_tool_shell
+
+PAGE=render_tool_shell("Collector sync", '''<h1>Local Collector sync</h1><p>Choose the Collector's <b>sync-outbox</b> folder once, then leave this page open.
 Only verified table data is sent to TableRadar. Screenshots and login credentials stay on your computer.</p>
 <p>Each complete club result replaces its active table list. Tables with no players or missing from the complete result are removed from the directory and archived.
 Incomplete, ambiguous or superseded results leave existing tables unchanged.</p>
@@ -62,7 +62,7 @@ async function poll(){if(busy||!folder)return;busy=true;const own=generation;try
  }
 }catch(error){report(error.message)}finally{busy=false}}
 window.addEventListener('pagehide',()=>{generation++;clearInterval(timer);folder=null});
-</script></html>'''
+</script>''')
 
 
 def install_routes(app, is_manager):

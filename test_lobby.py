@@ -12,6 +12,16 @@ from main import app
 
 
 class LobbyTests(unittest.TestCase):
+    def test_my_clubs_scope_is_an_independent_boolean(self):
+        self.assertFalse(normalize_filters({})['myClubsOnly'])
+        filters = normalize_filters(dict(myClubsOnly=True, favoriteTables=[7]))
+        self.assertTrue(filters['myClubsOnly'])
+        self.assertEqual(filters['favoriteTables'], [7])
+        self.assertEqual(filters['myClubs'], [])
+        for invalid in (1, 'true', [], None):
+            with self.assertRaises(ValueError):
+                normalize_filters(dict(myClubsOnly=invalid))
+
     def test_lists_are_independent(self):
         club = club_record(dict(club='Blue', network='xpoker'))
         other = club_record(dict(club='Green', network='pppoker'))
@@ -75,7 +85,7 @@ class LobbyTests(unittest.TestCase):
 
     def test_static_directory_and_account_bound_lists(self):
         client = TestClient(app, base_url='https://testserver')
-        for name in ('lobby.css','lobby.js','clubs.webp','emerald-studio.webp','live-radar.webp','live-radar-660.webp','radar-mark.svg'):
+        for name in ('common.css','chat.css','site.css','workspaces.css','lobby.css','lobby.js','clubs.webp','emerald-studio.webp','live-radar.webp','live-radar-660.webp','radar-mark.svg'):
             self.assertEqual(client.get('/assets/lobby/' + name).status_code, 200)
         req = SimpleNamespace(session={})
         user = dict(username='User',email='user@example.test',table_filters={'myClubs':[]})

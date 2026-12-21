@@ -14,7 +14,7 @@ from host_lifecycle import awaiting_launch, has_host_access, launch_host, review
 from fastapi import Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from auth.auth_storage import update_user, load_users, get_user_by_email
-from brand import render_brand_logo, render_site_theme, render_site_footer, render_host_listing_notice
+from brand import render_site_header, render_site_theme, render_site_footer, render_host_listing_notice
 
 
 def membership_state(user):
@@ -94,8 +94,8 @@ ACCOUNT_CSS = """<style>
 def page(title, body, user, manager=False):
     from auth.profile_view import render_account_menu
     header_account = render_account_menu(user)
-    workspace_nav = '<nav style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 24px"><a class="tr-button" href="/manager">← Back to manager</a><a class="tr-button" href="/admin">Table administration</a><a class="tr-button" href="/admin/club-subscriptions">Club subscriptions</a></nav>' if manager else ""
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(title)} · TableRadar</title>{render_site_theme()}{ACCOUNT_CSS}</head><body style="margin:0"><header class="tr-site-header">{render_brand_logo('/')}{header_account}</header><main class="tr-site-main">{workspace_nav}<h1 class="tr-page-title">{escape(title)}</h1>{body}<p><a class="tr-button" href="/profile">← My account</a></p></main>{render_site_footer()}</body></html>'''
+    workspace_nav = '<nav class="tr-workspace-nav" aria-label="Administration"><a class="tr-button" href="/manager">← Back to manager</a><a class="tr-button" href="/admin">Table administration</a><a class="tr-button" href="/admin/club-subscriptions">Club subscriptions</a></nav>' if manager else ""
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(title)} · TableRadar</title>{ACCOUNT_CSS}{render_site_theme()}</head><body style="margin:0">{render_site_header(header_account)}<main class="tr-site-main"><h1 class="tr-page-title">{escape(title)}</h1>{workspace_nav}{body}<p><a class="tr-button" href="/profile">← My account</a></p></main>{render_site_footer()}</body></html>'''
 
 
 def install_account_routes(app, get_current_user):
@@ -310,7 +310,7 @@ def install_account_routes(app, get_current_user):
                 launch = render_club_delete_form("/admin/club-requests/delete-club", request.session["account_csrf"], club.get("club_name"), {"email": user.get("email"), "submitted_at": club.get("submitted_at")})
                 code_form = f'<form method="post" action="/admin/club-requests/club-code" class="tr-request-code-form"><input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="email" value="{safe(user.get("email"))}"><input type="hidden" name="submitted_at" value="{safe(club.get("submitted_at"))}"><label>Club ID<input name="club_code" value="{safe(club.get("club_code"))}" maxlength="80"></label><button class="tr-button" type="submit">Save Club ID</button></form>'
                 cards.append(f'<section class="tr-info-card tr-club-request"><h2>{field_html(club,"club_name")}</h2><p>{field_html(club,"owner_name","Owner name not provided")} · {field_html(club,"telegram","Telegram not provided")}</p><p>{safe(user.get("email"))} · {field_html(club,"application")}{(" · "+field_html(club,"currency")) if club.get("currency") else ""} · Club code: {field_html(club,"club_code")}</p><p>{render_club_request_status(club.get("status", "pending"))} <span class="tr-muted">· Host access: {"paid - awaiting launch" if awaiting_launch(state) else "active" if state.get("is_active") and state.get("plan")=="host" else "inactive"}</span></p>{changes_html(club)}<details class="tr-request-review"><summary>Review request</summary><p>{field_html(club,"notes")}</p><form method="post" action="/admin/club-requests/review"><input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="email" value="{safe(user.get("email"))}"><input type="hidden" name="submitted_at" value="{safe(club.get("submitted_at"))}"><p><label>Review status<select name="status">{review_options}</select></label></p><p><label>Note to the owner<textarea name="review_note" maxlength="1000">{safe(club.get("review_note"))}</textarea></label></p><button class="tr-button" type="submit">Save review</button> <button class="tr-button" type="submit" formaction="/admin/club-requests/approve">Approve listing request</button><p class="tr-muted" style="grid-column:1/-1">Approving starts the service period, activates Club subscriptions and adds the club to Clubs to monitor. Approve only when the placement is ready. Rejection changes the request status; existing placements are managed separately in Club subscriptions.</p></form>{code_form}</details>{launch}</section>')
-        return page("Club requests", ''.join(cards) or '<p>No club requests yet.</p>', get_current_user(request) or {}, manager=True)
+        return page("Club requests", ''.join(cards) or '<p class="tr-info-card">No club requests yet.</p>', get_current_user(request) or {}, manager=True)
 
     @app.post("/admin/club-requests/review")
     def review_club(request: Request, csrf: str = Form(""), email: str = Form(""), submitted_at: str = Form(""), status: str = Form(""), review_note: str = Form("")):

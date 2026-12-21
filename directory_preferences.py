@@ -7,7 +7,7 @@ from starlette.concurrency import run_in_threadpool
 from auth.auth_storage import update_user
 from favorite_clubs import normalize_favorite_clubs
 
-FIELDS = {'tableSizes','activeGames','activeNetworks','search','minBlind','maxBlind','minPlayers','maxPlayers','usdMode','onlyFav','sortPlayersDir','sortBlindsDir','sortPriority','favoriteClubs','myClubs','favoriteTables','onlyFavoriteClubs'}
+FIELDS = {'tableSizes','activeGames','activeNetworks','search','minBlind','maxBlind','minPlayers','maxPlayers','usdMode','onlyFav','sortPlayersDir','sortBlindsDir','sortPriority','favoriteClubs','myClubs','favoriteTables','onlyFavoriteClubs','myClubsOnly'}
 BLINDS = ('0.5','1','2','4','5','6','10','20','50')
 RETIRED_BLINDS = ('8','15','25','30','100','200')
 
@@ -54,6 +54,9 @@ def normalize_filters(value):
         raise ValueError('Invalid favorites filter.')
     result['favoriteClubs'] = normalize_favorite_clubs(value.get('favoriteClubs', []))
     result['myClubs'] = normalize_favorite_clubs(value.get('myClubs', []))
+    result['myClubsOnly'] = value.get('myClubsOnly', False)
+    if not isinstance(result['myClubsOnly'], bool):
+        raise ValueError('Invalid My clubs filter.')
     table_ids = value.get('favoriteTables', [])
     if (not isinstance(table_ids, list) or
             any(type(i) is not int or not 0 < i <= 2**53 - 1 for i in table_ids) or
@@ -89,7 +92,7 @@ def install_preference_routes(app,get_current_user):
             values=normalize_filters(supplied_filters)
             # Older cached clients must not erase the new persistent club bookmarks.
             previous=saved_filters(user) or {}
-            for field in ('favoriteClubs','myClubs','favoriteTables','onlyFavoriteClubs','minPlayers','maxPlayers','usdMode','tableSizes'):
+            for field in ('favoriteClubs','myClubs','favoriteTables','onlyFavoriteClubs','myClubsOnly','minPlayers','maxPlayers','usdMode','tableSizes'):
                 if field not in supplied_filters and field in previous:
                     values[field]=previous[field]
         except (ValueError,TypeError):

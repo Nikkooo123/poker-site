@@ -4,7 +4,7 @@ import json
 import secrets
 
 from auth.profile_view import render_account_menu
-from brand import render_site_footer
+from brand import DIRECTORY_ICONS, DIRECTORY_TABS, render_shared_styles, render_site_footer
 from directory_preferences import BLINDS, saved_filters
 from favorite_clubs import catalogue_attribute, club_catalogue, club_record
 from player_access import directory_access, render_trial_notice
@@ -12,9 +12,7 @@ from player_access import directory_access, render_trial_notice
 PLATFORMS = {'pppoker': 'PPPoker', 'pokerbros': 'PokerBros', 'clubgg': 'Club GG', 'xpoker': 'X-Poker'}
 GAMES = ('NLH', 'PLO4', 'PLO5', 'PLO6', 'OFC', 'DB')
 ICONS = {
-    'layers': '<path d="m2 7 10-6 10 6-10 6zM2 12l10 6 10-6M2 17l10 6 10-6"/>',
-    'people': '<circle cx="8" cy="7" r="4"/><path d="M1 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3M16 5a3.5 3.5 0 1 1 0 7m1 2h1a5 5 0 0 1 5 5v2"/>',
-    'star': '<path d="m12 1.4 3.3 6.9 7.6 1.1-5.5 5.3 1.3 7.6-6.7-3.6-6.7 3.6 1.3-7.6-5.5-5.3 7.6-1.1z"/>',
+    **DIRECTORY_ICONS,
     'filters': '<path d="M2 5h8m5 0h7M2 12h13m5 0h2M2 19h3m5 0h12"/><circle cx="12.5" cy="5" r="2.4"/><circle cx="17.5" cy="12" r="2.4"/><circle cx="7.5" cy="19" r="2.4"/>',
     'search': '<circle cx="10" cy="10" r="8"/><path d="m16 16 6 6"/>',
     'waves': '<path d="M3 8q3 4 0 8M9 5q5 7 0 14M16 2q7 10 0 20"/>',
@@ -56,6 +54,9 @@ def filters():
       <div class="filter-head"><h2 id="filter-title">{icon('filters')}Filters</h2>
         <button id="clear-filters">Reset</button><button class="close mobile-only" aria-label="Close filters">{icon('close')}</button>
       </div>
+      <label class="toggle" id="mine-toggle" hidden>
+        <input id="mine-only" type="checkbox" role="switch"> My clubs only
+      </label>
       <section><h3>Game type</h3><div class="game-grid">{games}</div></section>
       <section><h3>Platforms</h3><div class="networks">{networks}</div></section>
       <div class="live-only">
@@ -91,15 +92,14 @@ def lobby(cards, tables, clubs, request, user, script):
     catalogue = [dict(r, union=unions.get(r['key'], '')) for r in records]
     account = render_account_menu(user, compact=True) if user else '<a class="signin" href="/signin_login">Sign in →</a>'
     symbols = ''.join(f'<symbol id="i-{key}" viewBox="0 0 24 24">{value}</symbol>' for key, value in ICONS.items())
-    tabs = ''.join(f'<a href="#{key}" data-tab="{key}">{icon(img)}{label}</a>' for key,img,label in
-                   [('live','layers','Live tables'),('my-clubs','people','My clubs'),('favorites','star','Favorites')])
+    tabs = ''.join(f'<a href="#{key}" data-tab="{key}">{icon(img)}{label}</a>' for key,img,label in DIRECTORY_TABS)
     guest_link = '<a href="/signin_login">Sign in</a>' if not user else ''
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0c0d"><title>Live tables · TableRadar</title>
-<link rel="icon" href="/assets/lobby/radar-mark.svg"><link rel="stylesheet" href="/assets/lobby/lobby.css?v=6">
-<script src="/assets/lobby/lobby.js?v=2" defer></script>
+{render_shared_styles()}<link rel="icon" href="/assets/lobby/radar-mark.svg"><link rel="stylesheet" href="/assets/lobby/lobby.css?v=7">
+<script src="/assets/lobby/lobby.js?v=3" defer></script>
 </head>
 <body data-username="{escape(str(user_id))}" data-filter-csrf="{escape(csrf)}"
  data-filters="{escape(json.dumps(saved_filters(user)))}" data-club-catalogue="{catalogue_attribute(catalogue)}"

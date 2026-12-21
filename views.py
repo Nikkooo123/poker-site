@@ -4,7 +4,7 @@ from favorite_clubs import club_record
 from currency_codes import normalize_currency, currency_badge
 from usd_blinds import usd_equivalent
 from table_features import FEATURES, PRIMARY_FEATURES, render_feature_icon, feature_buttons, render_vpip_badge, extra_vpip_buttons
-from brand import BRAND_NAME, OFFICIAL_AFFILIATE_NAME, TELEGRAM_URL, render_brand_logo, normalize_affiliate_name, render_site_theme, render_site_footer
+from brand import BRAND_NAME, OFFICIAL_AFFILIATE_NAME, TELEGRAM_URL, render_site_header, normalize_affiliate_name, render_site_theme, render_site_footer
 from html import escape
 from membership_plans import PLANS
 from auth.profile_view import render_account_menu
@@ -458,16 +458,11 @@ def render_admin_card(table: dict, csrf="") -> str:
     else:
         players_badge = players_raw if seats_raw == "pool" else f"{players_raw}/{seats_raw}"
 
-    game_colors = {
-        "NLH": "#23734d",
-        "PLO4": "#56739a",
-        "PLO5": "#58c1d2",
-        "PLO6": "#7b65c4",
-    }
+    game_colors = {"NLH": "#00975a", "PLO4": "#1478f6", "PLO5": "#00aec8", "PLO6": "#8825ee"}
     game_color = game_colors.get(game, "#58c1d2")
 
     return f"""
-    <div class="admin-table-card" data-club="{club_name.lower()}" style="width:760px;margin:0 0 8px 0;">
+    <div class="admin-table-card" data-game="{escape(game)}" data-club="{club_name.lower()}" style="width:760px;margin:0 0 8px 0;">
 
         <div class="glass-bar" style="
             border-radius:10px;
@@ -644,8 +639,11 @@ def render_admin_page(tables, manager=False, workspace="tables", active_clubs=No
         staff_nav += '<a class="tr-button" href="/manager/collector">Collector sync</a>'
     staff_nav += '<a class="tr-button" href="/admin">Tables</a><a class="tr-button" href="/staff/chat">Live chat inbox<span class="tr-support-count" data-support-count hidden></span></a><a class="tr-button" href="/">View website</a><a class="tr-button" href="/logout">Sign out</a>'
 
+    current_url = "/manager" if workspace == "manager" else "/admin"
+    staff_nav = staff_nav.replace(f'href="{current_url}"', f'href="{current_url}" aria-current="page"', 1)
+
     return f"""
-    <html>
+    <!doctype html><html lang="en">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -722,26 +720,12 @@ def render_admin_page(tables, manager=False, workspace="tables", active_clubs=No
         </style>
         {render_site_theme()}
     </head>
-    <body style="
-        margin:0;
-        background:#111;
-        color:#fff;
-        font-family:Arial,sans-serif;
-        padding:12px;">
-
-<div style="
-    max-width:1300px;
-    margin:0 auto 14px auto;
-    gap:16px;flex-wrap:wrap;
-    display:flex;
-    justify-content:flex-start;
-    align-items:center;">
-    {render_brand_logo("/")}
-    <div style="margin-left:auto">{render_account_menu(user) if user else ""}</div>
-</div>
-<nav aria-label="Administration" style="display:flex;gap:10px;flex-wrap:wrap;max-width:1300px;margin:0 auto 14px">{staff_nav}</nav>
-
-        <h1 style="max-width:1300px;margin:20px auto;font-size:28px">{title}</h1><div class="tr-staff-grid" style="
+    <body>
+    {render_site_header(render_account_menu(user) if user else "")}
+    <main class="tr-site-main tr-wide">
+      <h1 class="tr-page-title">{title}</h1>
+      <nav class="tr-workspace-nav" aria-label="Administration">{staff_nav}</nav>
+      <div class="tr-staff-grid" style="
             max-width:1300px;
             margin:0 auto;
             display:grid;
@@ -854,6 +838,8 @@ def render_admin_page(tables, manager=False, workspace="tables", active_clubs=No
             </div>
         </div>
 
+        </main>
+        {render_site_footer()}
         <script>
             (function() {{
                 const gameInput = document.getElementById("admin-game-input");

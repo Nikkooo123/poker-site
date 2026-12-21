@@ -1,6 +1,6 @@
 from html import escape
 from auth.profile_view import render_account_menu
-from brand import render_brand_logo, render_site_theme
+from brand import render_site_header, render_site_theme, render_site_footer
 from club_management_view import render_club_delete_form
 from currency_codes import currency_input
 
@@ -203,83 +203,19 @@ def render_club_subscriptions_page(subscriptions: list, csrf="", error="", user=
         """
 
     return f"""
-    <html>
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Club Subscriptions · TableRadar</title>
-        <style>
-            body {{
-                overflow-x:hidden;
-            }}
-
-            .bg-orb {{
-                position: fixed;
-                border-radius: 999px;
-                filter: blur(90px);
-                opacity: .28;
-                pointer-events: none;
-                z-index: 0;
-            }}
-
-            .orb-a {{ width:420px;height:420px;top:70px;left:-80px;background:#5ac8fa; }}
-            .orb-b {{ width:360px;height:360px;top:180px;right:120px;background:#7b65c4; }}
-            .orb-c {{ width:420px;height:420px;bottom:-120px;left:30%;background:#57b84f; }}
-
-            .glass {{
-                background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
-                border:1px solid rgba(255,255,255,.08);
-                box-shadow:0 18px 42px rgba(0,0,0,.22);
-                backdrop-filter:blur(12px);
-            }}
-
-            input, select, textarea {{
-                box-sizing:border-box;
-            }}
-        </style>
-        {render_site_theme()}
-    </head>
-
-    <body style="
-        margin:0;
-        background:
-            radial-gradient(circle at 14% 18%, rgba(91,199,255,.20), transparent 26%),
-            radial-gradient(circle at 86% 20%, rgba(123,101,196,.16), transparent 24%),
-            radial-gradient(circle at 50% 100%, rgba(87,184,79,.16), transparent 28%),
-            linear-gradient(135deg,#12171b 0%, #0f1217 38%, #131922 100%);
-        color:white;
-        font-family:Arial,sans-serif;
-        min-height:100vh;
-        padding:24px;">
-
-        <div class="bg-orb orb-a"></div>
-        <div class="bg-orb orb-b"></div>
-        <div class="bg-orb orb-c"></div>
-
-        <div style="position:relative;z-index:2;">
-
-            <div style="
-                display:flex;
-                justify-content:space-between;
-                align-items:center;
-                margin-bottom:18px;">
-                {render_brand_logo("/")}
-
-                {render_account_menu(user) if user else ""}
-            </div>
-
-            <div style="max-width:1280px;margin:0 auto;">
-
-                <div class="glass" style="
-                    border-radius:22px;
-                    padding:22px;
-                    box-sizing:border-box;
-                    margin-bottom:18px;">
-
-                    <div style="font:800 32px Arial;color:#fff;margin-bottom:4px;">
-                        Club Subscriptions
-                    </div>
-
+    <!doctype html><html lang="en"><head>
+        <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Club Subscriptions · TableRadar</title>{render_site_theme()}
+    </head><body>
+        {render_site_header(render_account_menu(user) if user else "")}
+        <main class="tr-site-main tr-wide tr-subscriptions">
+            <h1 class="tr-page-title">Club subscriptions</h1>
+            <nav class="tr-workspace-nav" aria-label="Administration">
+              <a href="/manager" class="tr-button">Manager workspace</a>
+              <a href="/admin/club-requests" class="tr-button">Club requests</a>
+              <a href="/admin" class="tr-button">Tables</a>
+            </nav>
+            <div class="glass">
                     <div style="font:600 15px Arial;color:#c9d1d9;margin-bottom:20px;">
                         Add a club directly without waiting for an application or an owner account. Club name, application and Club ID are required. Owner contacts and notes are optional; blank plan and days use Host and 30 days. This creates a manual club entry, not a payment confirmation or an owner account.
                     </div>
@@ -434,8 +370,7 @@ def render_club_subscriptions_page(subscriptions: list, csrf="", error="", user=
 
                     {rows}
                 </div>
-            </div>
-        </div>
+        </main>{render_site_footer()}
     </body>
     </html>
     """
