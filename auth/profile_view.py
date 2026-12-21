@@ -257,7 +257,7 @@ def render_payment_page(*args, **kwargs) -> str:
     <p class="tr-page-intro">Payments and automatic renewal are not enabled yet. Selecting a plan does not activate or charge a subscription.</p><a class="tr-button" href="/profile">← Back to membership</a></main>{render_site_footer()}</body></html>"""
 
 
-def render_account_menu(user):
+def render_account_menu(user, *, compact=False):
     host_link = '<a href="/host">Host dashboard</a>' if has_host_access(user) else ''
     manager = user.get("_is_manager") or user.get("staff_role") == "manager"
     request_badge = '<span class="tr-club-request-count" data-club-request-count aria-live="polite" hidden></span>'
@@ -275,6 +275,12 @@ refresh();setInterval(refresh,15000);document.querySelector('.tr-account')?.addE
 window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
 })();</script>''' if manager else ''
     email = escape(str(user.get("email") or user.get("username") or "Account"))
+    summary = f'<span>{email}</span>'
+    if compact:
+        name = str(user.get("username") or user.get("email") or "Account").split("@")[0].strip() or "Account"
+        parts = name.replace(".", " ").replace("_", " ").split()
+        initials = "".join(word[0] for word in parts[:2]).upper() or name[:1].upper()
+        summary = f'<b class="avatar" aria-hidden="true">{escape(initials)}</b><span>{escape(name)}</span>'
     return f'''<style>
     .tr-account{{position:relative;font:13px/1.5 'Segoe UI',Arial,sans-serif;z-index:100;max-width:100%}}
     .tr-account summary{{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 15px;border:1px solid #ffffff20;border-radius:12px;background:#203035;color:#edf3f2}}
@@ -283,7 +289,7 @@ window.addEventListener('focus',refresh);document.addEventListener('visibilitych
     .tr-account-menu{{position:absolute;right:0;top:calc(100% + 9px);min-width:210px;max-width:calc(100vw - 40px);max-height:calc(100dvh - 110px);overflow-y:auto;padding:7px;background:#1e2a30;border:1px solid #ffffff20;border-radius:14px;box-shadow:0 15px 35px #0005}}
     .tr-account-menu a{{display:block;padding:10px 12px;color:#e3efeb;text-decoration:none;border-radius:8px}}.tr-account-menu a:hover,.tr-account-menu a:focus-visible{{background:#ffffff0d}}
     .tr-club-request-count{{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;margin-left:8px;border-radius:999px;background:#d84858;color:white;font-size:11px;font-weight:700;line-height:1;vertical-align:middle}}.tr-club-request-count[hidden]{{display:none!important}}
-    </style><details class="tr-account"><summary aria-label="Account menu"><span>{email}</span>⌄</summary><nav class="tr-account-menu" aria-label="Account"><a href="/profile">My account</a>{staff_links}{host_link}<a href="/about">About Us</a><a href="/faq">FAQ</a><a href="/terms">Terms &amp; Conditions</a><a href="/contact">Contact</a><a href="/logout">Sign out</a></nav></details>{request_count_script}'''
+    </style><details class="tr-account"><summary aria-label="Account menu">{summary}⌄</summary><nav class="tr-account-menu" aria-label="Account"><a href="/profile">My account</a>{staff_links}{host_link}<a href="/about">About Us</a><a href="/faq">FAQ</a><a href="/terms">Terms &amp; Conditions</a><a href="/contact">Contact</a><a href="/logout">Sign out</a></nav></details>{request_count_script}'''
 
 
 """Responsive account page, with the existing plan and payment routes."""

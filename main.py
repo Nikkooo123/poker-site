@@ -14,6 +14,8 @@ from club_subscriptions_storage import (
     delete_club_subscription,
 )
 from club_subscriptions_view import render_club_subscriptions_page
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
@@ -45,6 +47,7 @@ from manager_table_cleanup import install_routes as install_table_cleanup_routes
 from collector_bridge import install_routes as install_collector_routes
 
 app = FastAPI()
+app.mount("/assets/lobby", StaticFiles(directory=Path(__file__).with_name("lobby")), name="lobby")
 app.add_middleware(SessionMiddleware, secret_key=session_secret(), https_only=True)
 install_table_cleanup_routes(app, is_manager)
 install_collector_routes(app, is_manager)

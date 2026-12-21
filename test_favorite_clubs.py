@@ -113,6 +113,12 @@ class PreferenceRouteTests(unittest.TestCase):
         self.assertEqual(self.post(dict(search='Aurora')).status_code, 200)
         self.assertEqual(self.user['table_filters']['favoriteClubs'], [CLUB])
 
+    def test_old_client_preserves_separate_membership_list(self):
+        self.assertEqual(self.post(dict(myClubs=[CLUB], favoriteClubs=[])).status_code, 200)
+        self.assertEqual(self.post(dict(favoriteClubs=[])).status_code, 200)
+        self.assertEqual(self.user['table_filters']['myClubs'], [CLUB])
+        self.assertEqual(self.user['table_filters']['favoriteClubs'], [])
+
     def test_user_can_explicitly_clear_saved_clubs(self):
         self.assertEqual(self.post(dict(favoriteClubs=[])).status_code, 200)
         self.assertEqual(self.user['table_filters']['favoriteClubs'], [])

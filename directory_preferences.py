@@ -7,7 +7,7 @@ from starlette.concurrency import run_in_threadpool
 from auth.auth_storage import update_user
 from favorite_clubs import normalize_favorite_clubs
 
-FIELDS = {'tableSizes','activeGames','activeNetworks','search','minBlind','maxBlind','minPlayers','maxPlayers','usdMode','onlyFav','sortPlayersDir','sortBlindsDir','sortPriority','favoriteClubs','onlyFavoriteClubs'}
+FIELDS = {'tableSizes','activeGames','activeNetworks','search','minBlind','maxBlind','minPlayers','maxPlayers','usdMode','onlyFav','sortPlayersDir','sortBlindsDir','sortPriority','favoriteClubs','myClubs','onlyFavoriteClubs'}
 BLINDS = {'','0.5','1','2','4','5','6','8','10','15','20','25','30','50','100','200'}
 
 
@@ -50,6 +50,7 @@ def normalize_filters(value):
     if not isinstance(result['onlyFav'],bool):
         raise ValueError('Invalid favorites filter.')
     result['favoriteClubs'] = normalize_favorite_clubs(value.get('favoriteClubs', []))
+    result['myClubs'] = normalize_favorite_clubs(value.get('myClubs', []))
     result['onlyFavoriteClubs'] = value.get('onlyFavoriteClubs', False)
     if not isinstance(result['onlyFavoriteClubs'], bool):
         raise ValueError('Invalid favorite clubs filter.')
@@ -72,14 +73,14 @@ def install_preference_routes(app,get_current_user):
         if not user or not csrf or not secrets.compare_digest(csrf.encode(),supplied.encode()):
             return JSONResponse({'error':'Sign in and refresh the page to save filters.'},status_code=403,headers={'Cache-Control':'no-store'})
         body=await request.body()
-        if len(body)>65536:
+        if len(body)>160000:
             return JSONResponse({'error':'Invalid filters.'},status_code=400)
         try:
             supplied_filters=json.loads(body)
             values=normalize_filters(supplied_filters)
             # Older cached clients must not erase the new persistent club bookmarks.
             previous=saved_filters(user) or {}
-            for field in ('favoriteClubs','onlyFavoriteClubs','minPlayers','maxPlayers','usdMode','tableSizes'):
+            for field in ('favoriteClubs','myClubs','onlyFavoriteClubs','minPlayers','maxPlayers','usdMode','tableSizes'):
                 if field not in supplied_filters and field in previous:
                     values[field]=previous[field]
         except (ValueError,TypeError):
