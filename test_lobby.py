@@ -63,6 +63,23 @@ class LobbyTests(unittest.TestCase):
         self.assertIn('data-table-name="PLO5 - River"', html)
         self.assertLess(html.index('class="tr-feature-tags"'), html.index('class="buyin"'))
 
+    def test_join_contacts_and_public_copy(self):
+        table = dict(id=42, club='Meadow', game='NLH', table_name='River',
+                     players='3/6', affiliate_name='TableRadar Official Partner',
+                     owner_telegram='https://t.me/test_owner')
+        with patch('telegram_support.contact_url', return_value='/telegram/contact/42'):
+            card = render_public_card(table, show_club=True, can_join=True)
+            locked = render_public_card(table, show_club=True, can_join=False)
+        self.assertIn('data-affiliate-url="/telegram/contact/42"', card)
+        self.assertIn('data-owner-url="https://t.me/test_owner"', card)
+        self.assertNotIn('/telegram/contact/42', locked)
+        self.assertNotIn('test_owner', locked)
+        html = render_public_page([])
+        self.assertIn('TableRadar Official Partner', html)
+        self.assertIn('Contact official partner', html)
+        self.assertIn('Contact club owner', html)
+        self.assertEqual(html.count('Find active poker tables'), 1)
+
     def test_table_favorites_are_independent_and_validated(self):
         clubs = [club_record(dict(club='Blue', network='xpoker'))]
         old = normalize_filters(dict(favoriteClubs=clubs))

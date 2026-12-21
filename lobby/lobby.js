@@ -220,7 +220,8 @@
     requestAnimationFrame(measureNames);
     const count = filtered.length;
     const total = element('b','',count + (count === 1 ? ' table' : ' tables'));
-    $('#table-count').replaceChildren(total, count > visible ? ' · showing ' + visible : '');
+    const shownCount = element('span', count === showing.length ? 'all-shown' : '', ' · showing ' + showing.length);
+    $('#table-count').replaceChildren(total, count ? shownCount : '');
     $('#load-more-btn').hidden = count <= visible;
     const empty = $('#table-empty');
     empty.hidden = count > 0;
@@ -417,7 +418,7 @@
   function arrange() {
     if (!mobile.matches && sheet.open) sheet.close();
     (mobile.matches ? sheet : $('#desktop-filters')).append(filters);
-    if (mobile.matches) $('.heading').append($('#table-count'));
+    if (mobile.matches) $('.search-line').after($('#table-count'));
     else $('#sort-players').after($('#table-count'));
   }
   mobile.addEventListener('change',arrange);

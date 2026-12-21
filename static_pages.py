@@ -1,7 +1,9 @@
 from membership_plans import HOST_GAME_COVERAGE, PLANS
 from player_access import friends_preview_enabled
 from html import escape
-from brand import BRAND_NAME, SUPPORT_EMAIL, INFO_EMAIL, TELEGRAM_URL, render_site_header, render_site_theme, render_site_footer
+from brand import (BRAND_NAME, SUPPORT_EMAIL, INFO_EMAIL, TELEGRAM_URL,
+                   OFFICIAL_PARTNER_LABEL, PARTNER_NOTICE, OWNER_NOTICE,
+                   render_site_header, render_site_theme, render_site_footer)
 
 BUSINESS_NAME = BRAND_NAME
 CONTACT_EMAIL = SUPPORT_EMAIL
@@ -82,7 +84,7 @@ def render_faq_page(user=None) -> str:
         ('What does the Host dashboard show?', 'Club owners with Host access can submit their club information and follow its review, preparation and placement status. The service countdown begins when the listing is approved and activated.'),
         ('What membership plans are available?', f"Player: ${PLANS['player']['price']} for 30 days. Host: ${PLANS['host_pro']['price']} for up to {HOST_TABLE_LIMIT} active tables in one club. Host plans also cover 30 days. Payment methods remain unavailable until their service is configured."),
         ('How many tables does Host coverage include?', HOST_COVERAGE),
-        ('What are TableRadar Official and Club Official?', 'TableRadar Official is our official information and support contact. We are responsible for our own service and official assistance. Club Official is the independent club’s own contact; its actions and game arrangements remain the club owner’s responsibility.'),
+        (f'What’s the difference between a {OFFICIAL_PARTNER_LABEL} and a club owner?', f'{PARTNER_NOTICE} {OWNER_NOTICE}'),
         ('How can I get help?', 'Use Contact or Live Chat for TableRadar account and listing questions. For questions about a particular game, contact the club directly.'),
     ]
     entries = ''.join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>' for q,a in questions)

@@ -356,19 +356,18 @@ def render_public_script():
     window.addEventListener('resize', hideNameHint);
 
     function setJoinLink(el, url) {
-        if (!el) return;
-        if (/^https?:\/\//i.test(url)) {
+        const internal = el.id === 'join-affiliate-link' && /^\/telegram\/contact(?:\/\d+)?$/.test(url);
+        if (internal || /^https?:\/\//i.test(url)) {
             el.href = url;
-            el.style.pointerEvents = "auto";
-            el.style.opacity = "1";
+            el.removeAttribute('aria-disabled');
         } else {
-            el.href = "#";
-            el.style.pointerEvents = "none";
-            el.style.opacity = ".45";
+            el.removeAttribute('href');
+            el.setAttribute('aria-disabled', 'true');
         }
     }
 
     function prepareTelegramJoinLink(url, club, tableName) {
+        if (/^@[A-Za-z0-9_]{3,64}$/.test(url)) url = 'https://t.me/' + url.slice(1);
         try {
             const link = new URL(url);
             if (link.protocol !== 'https:' || link.hostname !== 't.me' || !new RegExp('^/[A-Za-z0-9_]{3,64}/?$').test(link.pathname)) return url;
@@ -390,15 +389,9 @@ def render_public_script():
         const ownerUrl = btn.dataset.ownerUrl || "";
 
         $("#join-club-title").textContent = tableName ? (tableName + " · " + club) : club;
-        $("#join-affiliate-name").textContent = affiliateName;
-        $("#join-affiliate-contact").textContent = affiliateUrl.startsWith("https://t.me/") ? "Telegram · @" + affiliateUrl.slice(13) : "Contact via Telegram";
+        const partner = $("#join-affiliate-name");
+        partner.textContent = affiliateName === "TableRadar Official" ? partner.dataset.default : affiliateName;
         $("#join-owner-name").textContent = ownerName;
-
-        $("#join-affiliate-tip").textContent =
-            "TableRadar is responsible for the security of its service and for the official support we provide. When you join through TableRadar Official, our team is your point of contact for information and assistance.";
-
-        $("#join-owner-tip").textContent =
-            "When you contact a club directly, you deal with the independent club owner. TableRadar is not responsible for the owner's actions, game arrangements or further interactions.";
 
         setJoinLink($("#join-affiliate-link"), prepareTelegramJoinLink(affiliateUrl, club, tableName));
         setJoinLink($("#join-owner-link"), prepareTelegramJoinLink(ownerUrl, club, tableName));

@@ -3,6 +3,9 @@ from membership_plans import HOST_GAME_COVERAGE, PLANS, table_limit
 
 BRAND_NAME = "TableRadar"
 OFFICIAL_AFFILIATE_NAME = "TableRadar Official"
+OFFICIAL_PARTNER_LABEL = "TableRadar Official Partner"
+PARTNER_NOTICE = "TableRadar is responsible for the actions of its official partners."
+OWNER_NOTICE = "TableRadar accepts no responsibility for direct dealings with the club owner."
 BRAND_DOMAIN = "tableradar.net"
 
 # если нужно — потом поменяешь
@@ -69,6 +72,7 @@ def normalize_affiliate_name(value: str) -> str:
         "boom247 official",
         "tableradar",
         "tableradar official",
+        OFFICIAL_PARTNER_LABEL.lower(),
     }:
         return OFFICIAL_AFFILIATE_NAME
 

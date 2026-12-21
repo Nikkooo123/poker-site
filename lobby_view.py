@@ -4,7 +4,8 @@ import json
 import secrets
 
 from auth.profile_view import render_account_menu
-from brand import DIRECTORY_ICONS, DIRECTORY_TABS, render_shared_styles, render_site_footer
+from brand import (DIRECTORY_ICONS, DIRECTORY_TABS, OFFICIAL_PARTNER_LABEL,
+                   PARTNER_NOTICE, OWNER_NOTICE, render_shared_styles, render_site_footer)
 from directory_preferences import BLINDS, saved_filters
 from favorite_clubs import catalogue_attribute, club_catalogue, club_record
 from player_access import directory_access, render_trial_notice
@@ -18,6 +19,7 @@ ICONS = {
     'waves': '<path d="M3 8q3 4 0 8M9 5q5 7 0 14M16 2q7 10 0 20"/>',
     'lock': '<rect x="5" y="10" width="14" height="12" rx="3" fill="currentColor"/><path stroke-width="3" d="M7 10V7a5 5 0 0 1 10 0v3"/><path d="M12 15v3" stroke="#242524" stroke-width="3"/>',
     'sort': '<path class="up" d="M6 21V3m-4 4 4-4 4 4"/><path class="down" d="M18 3v18m-4-4 4 4 4-4"/>',
+    'telegram': '<path fill="currentColor" stroke="none" d="M21.75 4.58 18.6 19.47c-.24 1.06-.9 1.32-1.83.81l-5.26-3.87-2.54 2.44c-.28.28-.52.52-1.06.52l.38-5.37 9.76-8.82c.42-.37-.1-.58-.65-.22L5.33 12.57.14 10.95c-1.13-.35-1.15-1.13.23-1.67L20.6 1.49c.94-.34 1.76.23 1.15 3.09Z" transform="translate(1 1)"/>',
     'close': '<path d="m5 5 14 14M19 5 5 19"/>',
     'plus': '<path d="M12 4v16M4 12h16"/>',
 }
@@ -98,8 +100,8 @@ def lobby(cards, tables, clubs, request, user, script):
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0c0d"><title>Live tables · TableRadar</title>
-{render_shared_styles()}<link rel="icon" href="/assets/lobby/radar-mark.svg"><link rel="stylesheet" href="/assets/lobby/lobby.css?v=8">
-<script src="/assets/lobby/lobby.js?v=3" defer></script>
+{render_shared_styles()}<link rel="icon" href="/assets/lobby/radar-mark.svg"><link rel="stylesheet" href="/assets/lobby/lobby.css?v=9">
+<script src="/assets/lobby/lobby.js?v=4" defer></script>
 </head>
 <body data-username="{escape(str(user_id))}" data-filter-csrf="{escape(csrf)}"
  data-filters="{escape(json.dumps(saved_filters(user)))}" data-club-catalogue="{catalogue_attribute(catalogue)}"
@@ -107,7 +109,7 @@ def lobby(cards, tables, clubs, request, user, script):
 <svg class="symbols" aria-hidden="true" width="0" height="0"><defs>{symbols}</defs></svg>
 <header class="topbar"><div class="top-inner">
   <a class="brand" href="#live" aria-label="TableRadar home"><i></i><span>Table<b>Radar</b></span>
-  <strong>LIVE</strong><small>Find active poker tables</small></a>
+  <strong>LIVE</strong></a>
   <nav class="tabs" aria-label="Directory">{tabs}</nav>
   {account}
 </div></header>
@@ -116,7 +118,7 @@ def lobby(cards, tables, clubs, request, user, script):
   <div class="directory">
     <div class="hero">
       <div class="heading"><h1><span id="page-heading">Live tables</span>{icon('waves')}</h1>
-      <p class="live-only">Find active poker tables</p></div>
+      <p>Find active poker tables</p></div>
       <div class="search-line">
         <label class="search">{icon('search')}<input type="search" id="club-search" maxlength="120"
           placeholder="Search club" aria-label="Search club" autocomplete="off"></label>
@@ -162,11 +164,19 @@ def lobby(cards, tables, clubs, request, user, script):
 </div>
 <dialog id="join-modal-overlay" aria-labelledby="join-club-title">
   <div class="dialog-head"><h2 id="join-club-title"></h2><button class="close" aria-label="Close join options">{icon('close')}</button></div>
-  <p>Choose your way to join the club</p>
-  <section><h3 id="join-affiliate-name"></h3><span id="join-affiliate-contact"></span>
-    <p id="join-affiliate-tip"></p><a id="join-affiliate-link" target="_blank" rel="noopener noreferrer">Join via affiliate →</a></section>
-  <section><h3 id="join-owner-name"></h3><p id="join-owner-tip"></p>
-    <a id="join-owner-link" target="_blank" rel="noopener noreferrer">Contact club owner →</a></section>
+  <p>Choose who to contact on Telegram</p>
+  <section>
+    <h3 id="join-affiliate-name" data-default="{escape(OFFICIAL_PARTNER_LABEL)}"></h3>
+    <p>{escape(PARTNER_NOTICE)}</p>
+    <a id="join-affiliate-link" target="_blank" rel="noopener noreferrer">
+      {icon('telegram')}<span>Contact official partner</span></a>
+  </section>
+  <section>
+    <h3 id="join-owner-name"></h3>
+    <p>{escape(OWNER_NOTICE)}</p>
+    <a id="join-owner-link" target="_blank" rel="noopener noreferrer">
+      {icon('telegram')}<span>Contact club owner</span></a>
+  </section>
 </dialog>
 <div id="notice" role="status" hidden></div>
 {render_site_footer()}
