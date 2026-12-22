@@ -298,13 +298,15 @@ def render_public_card(table: dict, show_club=False, can_join=False) -> str:
       data-players="{escape(players_badge)}" data-blind="{big_blind}" data-usd-blind="{usd_big_blind}">
       <div class="game-band"><span>{band}</span></div>
       <div class="seats" style="--fill:{percent:.1f}%"><span>{escape(players_badge)}</span></div>
-      <div class="currency">{currency_badge(table.get("currency"))}</div>
       <div class="table-meta">
         <div class="table-name" {name_help_attrs}>{display_name}</div>
         <div class="extras">{_render_tags(tags_raw)}</div>
       </div>
       <div class="stakes">
-        <strong>{blinds}</strong>
+        <div class="blind-line">
+          <strong>{blinds}</strong>
+          <div class="currency">{currency_badge(table.get("currency"))}</div>
+        </div>
         <span class="tr-usd-equivalent" hidden title="{usd_label} · Indicative 1 USDT ≈ 1 USD">{conversion}</span>
       </div>
       <div class="minimum">{amount}</div>

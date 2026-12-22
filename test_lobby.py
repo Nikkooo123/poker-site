@@ -58,12 +58,14 @@ class LobbyTests(unittest.TestCase):
         ]:
             self.assertEqual(public_table_name(name, game), expected)
         html = render_public_card(dict(id=13, club='Blue', table_name='PLO5 - River', game='PLO5',
-                                       players='2/5', tags='bomb', buyin='800'), show_club=True, can_join=True)
+                                       players='2/5', tags='bomb', buyin='800', blinds='2/4', currency='GBP'), show_club=True, can_join=True)
         self.assertIn('>River</div>', html)
         self.assertIn('data-table-name="PLO5 - River"', html)
         self.assertEqual(html.count('class="buyin"'), 1)
         self.assertIn('>Min. 800</small>', html)
-        columns = ['tr-feature-tags', 'stakes', 'minimum', 'buyin', 'network']
+        self.assertLess(html.index('<strong>2/4</strong>'), html.index('class="tr-currency"'))
+        columns = ['tr-feature-tags', 'stakes', 'blind-line', 'currency', 'tr-usd-equivalent',
+                   'minimum', 'buyin', 'network']
         positions = [html.index(f'class="{name}"') for name in columns]
         self.assertEqual(positions, sorted(positions))
         no_buyin = render_public_card(dict(id=14, club='Blue', game='NLH', players='2/6'),

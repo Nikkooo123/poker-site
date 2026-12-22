@@ -163,15 +163,16 @@ body[data-view="my-clubs"] .search-line{width:58.5%}
 
 /* Table geometry is shared with the sortable header. */
 .table-head,.table-row{
-  display:grid;grid-template-columns:3.1% 13.35% 3.8% 23.3% 11.6% max(5.15rem,7.8%) 6.3% minmax(0,1fr) 9%;
+  --seats-inset:1rem;
+  display:grid;grid-template-columns:3.1% 13.35% 24.3% 14.4% max(5.15rem,7.8%) 6.3% minmax(0,1fr) 9%;
   align-items:center;grid-auto-flow:column
 }
 .table-head{height:2.73rem;align-items:end;font-size:.96rem;padding-bottom:.48rem}
 .table-head button{gap:.5em;justify-self:start}
 .table-head .ico{width:1.22em;height:1.22em}
-#sort-players{grid-column:2;justify-self:center;margin-left:1.12rem}
-#sort-blinds{grid-column:5}
-.club-caption{grid-column:8;padding-left:3.15rem;font-size:1.06rem}
+#sort-players{grid-column:2;margin-left:var(--seats-inset)}
+#sort-blinds{grid-column:4}
+.club-caption{grid-column:7;padding-left:3.15rem;font-size:1.06rem}
 [data-sort="desc"],[data-sort="asc"]{color:var(--accent)}
 [data-sort="asc"] .ico-sort{transform:scaleY(-1)}
 [data-sort="asc"] .ico-sort,[data-sort="desc"] .ico-sort{clip-path:inset(0 0 0 50%);margin-left:-.57em}
@@ -184,10 +185,11 @@ body[data-view="my-clubs"] .search-line{width:58.5%}
 .game-band b{font:inherit;margin-inline-start:.12em}
 @supports(writing-mode:sideways-lr){.game-band span{writing-mode:sideways-lr;transform:none}}
 .seats span,.table-name{font-family:Nunito,Lato,sans-serif;font-weight:700;letter-spacing:.009em}
-.seats{font-size:1.2424rem;gap:.68rem;padding-left:1rem;font-variant-numeric:tabular-nums}
+.seats{font-size:1.2424rem;gap:.68rem;padding-left:var(--seats-inset);font-variant-numeric:tabular-nums}
 .seats::before{content:"";width:2.24rem;aspect-ratio:1;border-radius:50%;background:conic-gradient(#00f9e8,#00beb7 var(--fill),#39383a var(--fill));mask:radial-gradient(closest-side,transparent 66%,black 69%);flex:none}
-.currency{align-self:start;margin-top:.62rem;position:relative}
-.currency:empty{height:0}
+.blind-line{display:flex;align-items:center;gap:.58rem}
+.currency{display:flex;flex:none;position:relative}
+.currency:empty{display:none}
 .currency .tr-currency{margin:0!important;display:inline-flex!important;align-items:center;cursor:help;vertical-align:middle}
 .currency img{width:1.78rem!important;height:1.26rem!important;object-fit:fill!important;border-radius:.17rem!important}
 .extras .tr-currency-unit{font-size:.67rem!important;color:var(--muted);white-space:normal!important}
@@ -244,7 +246,7 @@ body[data-view="my-clubs"] .search-line{width:58.5%}
   body .tr-chat-launcher{width:51px;right:4px;font-size:10.5px}
   .top-inner{padding-inline:var(--pad);gap:2%}.tabs{gap:.7rem}
 }
-#table-count{grid-column:4;align-self:end;margin-bottom:.06rem;color:#a7b5b5;font-size:.82rem;line-height:1.24;white-space:nowrap;font-variant-numeric:tabular-nums}
+#table-count{grid-column:3;align-self:end;margin-bottom:.06rem;color:#a7b5b5;font-size:.82rem;line-height:1.24;white-space:nowrap;font-variant-numeric:tabular-nums}
 #table-count b{font-weight:700;color:#cfe1dd}
 body[data-view="my-clubs"] #table-count,.table-head #table-count .all-shown{display:none}
 @media(min-width:851px) and (max-width:1160px){
@@ -309,7 +311,6 @@ dialog .search{background:#101213}
 #tr-name-tooltip,#notice{position:fixed;z-index:2400;padding:.7rem .9rem;border-radius:.6rem;background:#21372f;color:#fff;font-size:14px;max-width:min(90vw,330px);box-shadow:0 5px 22px #0007;pointer-events:none}
 #notice{bottom:14vh;left:50%;transform:translateX(-50%);background:#303234}
 @media(min-width:851px){
-  :where(.table-row:has(.extras:empty)) .currency{align-self:center;margin-top:0}
   .stakes strong.long{font-size:1rem}
   .stakes strong.very-long{font-size:.91rem}
   .tr-usd-equivalent.long{font-size:.71rem}
@@ -319,9 +320,9 @@ dialog .search{background:#101213}
   .top-inner{gap:3%}.tabs{gap:1.5rem}.tabs::before{margin:0}
   .club-cell{padding-left:.3rem}.club-caption{padding-left:2.45rem}
   .minimum .buyin{padding-inline:.25rem}
-  .seats{padding-left:.55rem;font-size:1.07rem}.seats::before{width:1.9rem}
+  .seats{font-size:1.07rem}.seats::before{width:1.9rem}
   .tr-usd-equivalent{font-size:.75rem}
-  .table-row,.table-head{grid-template-columns:3.4% 13.2% 4.65% 19.5% 13.75% 9.5% 6% minmax(0,1fr) 9.5%}
+  .table-row,.table-head{--seats-inset:.55rem;grid-template-columns:3.4% 13.2% 21.1% 16.8% 9.5% 6% minmax(0,1fr) 9.5%}
   .heading h1{font-size:2.55rem}.heading p{font-size:1.2rem}
   .hero,body[data-view="my-clubs"] .hero{gap:.6rem;min-height:130px}
   .hero::after{--photo-height:108%}
@@ -332,7 +333,12 @@ dialog .search{background:#101213}
 }
 @media(min-width:851px) and (max-width:1020px){
   .tabs{gap:1rem}.tabs a{font-size:1rem}.brand{font-size:1.55rem}
-  .table-row,.table-head{grid-template-columns:3.5% 12.6% 4.7% 18.8% 15.2% 9.8% 6.2% minmax(0,1fr) 9.2%}
+  .table-head button{font-size:.88rem;gap:.3em}
+  .table-head .ico{width:1.05em;height:1.05em}
+  .table-head #table-count{display:flex;flex-wrap:wrap;column-gap:.25em;margin-inline:.7rem .35rem;white-space:nowrap}
+  .stakes strong.very-long{font-size:.79rem}
+  .blind-line{gap:.42rem}
+  .table-row,.table-head{grid-template-columns:3.5% 12.6% 20.5% 18.2% 9.8% 6.2% minmax(0,1fr) 9.2%}
   .table-name,.club-title,.union,.join-cell button{font-size:.88rem}
   .club-cell{padding-left:.18rem}.club-caption{padding-left:2.03rem}
   .club-title{gap:.25rem}.club-cell:has(button) .union{padding-left:1.85rem}
@@ -342,7 +348,7 @@ dialog .search{background:#101213}
   .extras .tr-vpip-badge{padding-inline:3px!important}
   .currency img{width:1.45rem!important;height:1.05rem!important}
   .tr-usd-equivalent{font-size:.72rem}
-  .stakes strong{font-size:1rem}.seats{font-size:.94rem;gap:.45rem}
+  .stakes strong{font-size:1rem}.seats{font-size:.94rem;gap:.35rem}
   body[data-view="my-clubs"] .hero{min-height:clamp(112px,13.25vw,130px)}
   body[data-view="my-clubs"] .search-line{width:56%}
   body[data-view="my-clubs"] .search{padding:0 .65rem;gap:.5rem}
@@ -413,7 +419,7 @@ dialog .search{background:#101213}
   .seats::before{position:absolute;width:2.9rem;max-width:81%;mask:radial-gradient(closest-side,transparent 82%,black 86%)}
   .seats::after,.network::after,.table-meta::before{content:"";position:absolute;right:0;height:92%;border-right:1px solid #ffffffad}
   .seats span{z-index:1;font-size:clamp(.75rem,3.95vw,1rem)}
-  .stakes{display:contents}
+  .stakes,.blind-line{display:contents}
   .stakes strong{grid-area:1/3/2/4;align-self:end;padding-left:1.12rem;font:600 calc(1.13rem + 1px)/1.13 var(--display);white-space:nowrap;letter-spacing:-.02em}
   .stakes strong.long{font-size:calc(.94rem + 1px);padding-left:.56rem}
   .stakes strong.very-long{font-size:calc(.76rem + 1px);white-space:normal;overflow-wrap:anywhere}
