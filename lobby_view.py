@@ -100,7 +100,7 @@ def lobby(cards, tables, clubs, request, user, script):
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0c0d"><title>Live tables · TableRadar</title>
-{render_shared_styles()}<link rel="icon" href="/assets/lobby/radar-mark.svg"><link rel="stylesheet" href="/assets/lobby/lobby.css?v=16">
+{render_shared_styles()}<link rel="icon" href="/assets/lobby/radar-mark.svg"><link rel="stylesheet" href="/assets/lobby/lobby.css?v=17">
 <script src="/assets/lobby/lobby.js?v=6" defer></script>
 </head>
 <body data-username="{escape(str(user_id))}" data-filter-csrf="{escape(csrf)}"
