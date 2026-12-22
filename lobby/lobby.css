@@ -338,7 +338,7 @@ dialog .search{background:#101213}
   .table-head #table-count{display:flex;flex-wrap:wrap;column-gap:.25em;margin-inline:.7rem .35rem;white-space:nowrap}
   .stakes strong.very-long{font-size:.79rem}
   .blind-line{gap:.42rem}
-  .table-row,.table-head{grid-template-columns:3.5% 12.6% 18.1% 18.2% 10.6% 7% minmax(0,1fr) 9.2%}
+  .table-row,.table-head{grid-template-columns:3.5% 12.6% 18.7% 18.2% 10.4% 6.8% minmax(0,1fr) 9.2%}
   .table-name,.club-title,.union,.join-cell button{font-size:.88rem}
   .club-cell{padding-left:.18rem}.club-caption{padding-left:2.03rem}
   .club-title{gap:.25rem}.club-cell:has(button) .union{padding-left:1.85rem}
