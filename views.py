@@ -217,6 +217,23 @@ def public_table_name(name, game):
     return stripped or '—'
 
 
+def _seat_ring(players_badge: str) -> str:
+    ratio = re.fullmatch(r"(\d+)\s*/\s*(\d+)", players_badge)
+    occupied, capacity = map(int, ratio.groups()) if ratio else (0, 0)
+    circle = '<circle cx="50" cy="50" r="41"'
+    track = f'{circle} stroke="#39383a"/>'
+    arc = ''
+    if occupied and capacity:
+        # Measure partial arcs in seats. Full rings have no dash seam at twelve o'clock.
+        if occupied < capacity:
+            dash = f' pathLength="{capacity}" stroke-dasharray="{occupied} {capacity}"'
+        else:
+            track = dash = ''
+        arc = f'{circle} stroke="url(#seat-fill) #00dacd" transform="rotate(-90 50 50)"{dash}/>'
+    return (f'<svg class="seat-ring" viewBox="0 0 100 100" fill="none" aria-hidden="true" '
+            f'focusable="false">{track}{arc}</svg>')
+
+
 def render_public_card(table: dict, show_club=False, can_join=False) -> str:
     if _game_label(table.get("game", "NLH")) == "6+":
         return ""
@@ -274,8 +291,6 @@ def render_public_card(table: dict, show_club=False, can_join=False) -> str:
     usd_big_blind = usd["big_blind"] if usd else ""
     usd_label = escape(usd["label"] if usd else "USD equivalent unavailable")
 
-    ratio = re.fullmatch(r"(\d+)\s*/\s*(\d+)", players_badge)
-    percent = min(100, 100 * int(ratio[1]) / max(1, int(ratio[2]))) if ratio else 0
     if can_join:
         join = f"""<button class="join-open-btn" data-club="{club_name}" data-table-name="{table_name}"
             data-affiliate-name="{affiliate_name}" data-affiliate-url="{affiliate_telegram}"
@@ -297,7 +312,7 @@ def render_public_card(table: dict, show_club=False, can_join=False) -> str:
       data-club="{club_name}" data-club-key="{club_key}" data-network="{escape(network)}"
       data-players="{escape(players_badge)}" data-blind="{big_blind}" data-usd-blind="{usd_big_blind}">
       <div class="game-band"><span>{band}</span></div>
-      <div class="seats" style="--fill:{percent:.1f}%"><span>{escape(players_badge)}</span></div>
+      <div class="seats">{_seat_ring(players_badge)}<span>{escape(players_badge)}</span></div>
       <div class="table-meta">
         <div class="table-name" {name_help_attrs}>{display_name}</div>
         <div class="extras">{_render_tags(tags_raw)}</div>

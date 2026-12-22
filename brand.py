@@ -15,7 +15,7 @@ INFO_EMAIL = f"info@{BRAND_DOMAIN}"
 
 
 def render_shared_styles():
-    return ('<link rel="stylesheet" href="/assets/lobby/common.css?v=2">'
+    return ('<link rel="stylesheet" href="/assets/lobby/common.css?v=3">'
             '<link rel="stylesheet" href="/assets/lobby/chat.css?v=1">')
 
 
@@ -23,7 +23,7 @@ def render_site_theme() -> str:
     return ('<link rel="icon" href="/assets/lobby/radar-mark.svg">'
             '<meta name="theme-color" content="#0c0c0e">' + render_shared_styles() +
             '<link rel="stylesheet" href="/assets/lobby/workspaces.css?v=1">'
-            '<link rel="stylesheet" href="/assets/lobby/site.css?v=2">')
+            '<link rel="stylesheet" href="/assets/lobby/site.css?v=3">')
 
 
 DIRECTORY_ICONS = {

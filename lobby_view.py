@@ -100,13 +100,17 @@ def lobby(cards, tables, clubs, request, user, script):
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0c0d"><title>Live tables · TableRadar</title>
-{render_shared_styles()}<link rel="icon" href="/assets/lobby/radar-mark.svg"><link rel="stylesheet" href="/assets/lobby/lobby.css?v=14">
+{render_shared_styles()}<link rel="icon" href="/assets/lobby/radar-mark.svg"><link rel="stylesheet" href="/assets/lobby/lobby.css?v=15">
 <script src="/assets/lobby/lobby.js?v=6" defer></script>
 </head>
 <body data-username="{escape(str(user_id))}" data-filter-csrf="{escape(csrf)}"
  data-filters="{escape(json.dumps(saved_filters(user)))}" data-club-catalogue="{catalogue_attribute(catalogue)}"
  data-access="{int(access)}" data-view="live">
-<svg class="symbols" aria-hidden="true" width="0" height="0"><defs>{symbols}</defs></svg>
+<svg class="symbols" aria-hidden="true" width="0" height="0"><defs>{symbols}
+  <linearGradient id="seat-fill" x1="100%" y1="100%" x2="0%" y2="0%">
+    <stop stop-color="#00f9e8"/><stop offset="1" stop-color="#00beb7"/>
+  </linearGradient>
+</defs></svg>
 <header class="topbar"><div class="top-inner">
   <a class="brand" href="#live" aria-label="TableRadar home"><i></i><span>Table<b>Radar</b></span>
   <strong>LIVE</strong></a>

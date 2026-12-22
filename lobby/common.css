@@ -42,6 +42,21 @@ body .tr-chat-launcher .tr-support-count{position:absolute;top:-7px;right:-3px}
     :root{--tr-chips:image-set(url(live-radar-330.webp) 1.25x,url(live-radar-660.webp) 2.5x,url(live-radar-1320.webp) 5x)}
   }
 }
+/* Keep the My clubs navigation palette local to both header layouts. */
+.topbar,.tr-site-header{
+  --accent:var(--mint);--tr-accent:var(--mint);
+  background:#0a1010;border-bottom:1px solid #ffffff26
+}
+.brand,.tr-brand-name,.tabs a,.tr-destinations a{font-family:var(--display);font-weight:600}
+.brand strong::before,.tr-brand-live::before{animation:tr-live-pulse 1.9s ease-in-out infinite}
+@keyframes tr-live-pulse{
+  0%,8%,100%{opacity:1;background-color:currentColor;box-shadow:0 0 .36em currentColor,0 0 .85em .08em color-mix(in srgb,currentColor 70%,transparent)}
+  54%{opacity:.18;background-color:#a3b4b4;box-shadow:0 0 0 transparent,0 0 0 transparent}
+}
+@media(prefers-reduced-motion:reduce){
+  .brand strong::before,.tr-brand-live::before{animation:none}
+}
+
 .tr-account{position:relative;z-index:100;font:14px/1.4 var(--tr-font);min-width:0}
 .tr-account summary{display:flex;list-style:none;align-items:center;gap:11px;color:var(--tr-text);cursor:pointer;font:500 17px var(--display)}
 .tr-account summary::-webkit-details-marker{display:none}

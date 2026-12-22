@@ -47,6 +47,23 @@ class LobbyTests(unittest.TestCase):
         for tab in ('live', 'my-clubs', 'favorites'):
             self.assertIn(f'data-tab="{tab}"', html)
 
+    def test_player_ring_uses_seats_and_has_no_seam_when_full(self):
+        def ring(players):
+            html = render_public_card(dict(id=7, club='Blue', game='PLO5', players=players))
+            self.assertIn(f'<span>{players}</span>', html)
+            return html.split('class="seat-ring"', 1)[1].split('</svg>', 1)[0]
+
+        full = ring('6/6')
+        self.assertEqual(full.count('<circle'), 1)
+        self.assertIn('url(#seat-fill)', full)
+        self.assertNotIn('stroke-dasharray', full)
+        for occupied, capacity in [(1, 5), (3, 6), (4, 9)]:
+            partial = ring(f'{occupied}/{capacity}')
+            self.assertIn(f'pathLength="{capacity}"', partial)
+            self.assertIn(f'stroke-dasharray="{occupied} {capacity}"', partial)
+        for empty in ('0/6', '0/0', '-/6'):
+            self.assertNotIn('url(#seat-fill)', ring(empty))
+
     def test_name_and_detail_order(self):
         for name, game, expected in [
             ('PLO6 - VPIP 50%', 'PLO6', 'VPIP 50%'),
