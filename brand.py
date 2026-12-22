@@ -15,7 +15,7 @@ INFO_EMAIL = f"info@{BRAND_DOMAIN}"
 
 
 def render_shared_styles():
-    return ('<link rel="stylesheet" href="/assets/lobby/common.css?v=3">'
+    return ('<link rel="stylesheet" href="/assets/lobby/common.css?v=4">'
             '<link rel="stylesheet" href="/assets/lobby/chat.css?v=1">')
 
 

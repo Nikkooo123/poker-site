@@ -23,10 +23,10 @@ body .tr-chat-launcher .tr-support-count{position:absolute;top:-7px;right:-3px}
   --tr-line:#ffffff1c;
   --tr-text:#f8f8f9;
   --tr-muted:#b2b6ba;
-  --tr-accent:#00f0e6;
   --mint:#74f6ad;
+  --tr-accent:var(--mint);
   --tr-action:radial-gradient(ellipse at 55% 130%,#008441,transparent 80%),linear-gradient(120deg,#005827,#003f24);
-  --tr-focus:0 0 0 3px #00e6b722;
+  --tr-focus:0 0 0 3px #74f6ad26;
   --tr-studio:#031c11 url(emerald-studio.webp) left center / cover no-repeat;
   --tr-chips:url(live-radar-660.webp);
   color-scheme:dark;
@@ -42,9 +42,8 @@ body .tr-chat-launcher .tr-support-count{position:absolute;top:-7px;right:-3px}
     :root{--tr-chips:image-set(url(live-radar-330.webp) 1.25x,url(live-radar-660.webp) 2.5x,url(live-radar-1320.webp) 5x)}
   }
 }
-/* Keep the My clubs navigation palette local to both header layouts. */
+/* Shared directory and account headers. */
 .topbar,.tr-site-header{
-  --accent:var(--mint);--tr-accent:var(--mint);
   background:#0a1010;border-bottom:1px solid #ffffff26
 }
 .brand,.tr-brand-name,.tabs a,.tr-destinations a{font-family:var(--display);font-weight:600}
