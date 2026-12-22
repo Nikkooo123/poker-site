@@ -164,7 +164,7 @@ body[data-view="my-clubs"] .search-line{width:58.5%}
 /* Table geometry is shared with the sortable header. */
 .table-head,.table-row{
   --seats-inset:1rem;
-  display:grid;grid-template-columns:3.1% 13.35% 24.3% 14.4% max(5.15rem,7.8%) 6.3% minmax(0,1fr) 9%;
+  display:grid;grid-template-columns:3.1% 13.35% 20.7% 14.4% max(5.15rem + 1.2%,9%) 7.5% minmax(0,1fr) 9%;
   align-items:center;grid-auto-flow:column
 }
 .table-head{height:2.73rem;align-items:end;font-size:.96rem;padding-bottom:.48rem}
@@ -322,7 +322,7 @@ dialog .search{background:#101213}
   .minimum .buyin{padding-inline:.25rem}
   .seats{font-size:1.07rem}.seats::before{width:1.9rem}
   .tr-usd-equivalent{font-size:.75rem}
-  .table-row,.table-head{--seats-inset:.55rem;grid-template-columns:3.4% 13.2% 21.1% 16.8% 9.5% 6% minmax(0,1fr) 9.5%}
+  .table-row,.table-head{--seats-inset:.55rem;grid-template-columns:3.4% 13.2% 18.1% 16.8% 10.5% 7% minmax(0,1fr) 9.5%}
   .heading h1{font-size:2.55rem}.heading p{font-size:1.2rem}
   .hero,body[data-view="my-clubs"] .hero{gap:.6rem;min-height:130px}
   .hero::after{--photo-height:108%}
@@ -338,7 +338,7 @@ dialog .search{background:#101213}
   .table-head #table-count{display:flex;flex-wrap:wrap;column-gap:.25em;margin-inline:.7rem .35rem;white-space:nowrap}
   .stakes strong.very-long{font-size:.79rem}
   .blind-line{gap:.42rem}
-  .table-row,.table-head{grid-template-columns:3.5% 12.6% 20.5% 18.2% 9.8% 6.2% minmax(0,1fr) 9.2%}
+  .table-row,.table-head{grid-template-columns:3.5% 12.6% 18.1% 18.2% 10.6% 7% minmax(0,1fr) 9.2%}
   .table-name,.club-title,.union,.join-cell button{font-size:.88rem}
   .club-cell{padding-left:.18rem}.club-caption{padding-left:2.03rem}
   .club-title{gap:.25rem}.club-cell:has(button) .union{padding-left:1.85rem}
